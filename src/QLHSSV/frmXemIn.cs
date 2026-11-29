@@ -15,12 +15,10 @@ namespace QLHSSV
             InitializeComponent();
             Text = tieuDe;
 
-            // Tạo ReportViewer bằng code để trình thiết kế form của Visual Studio không bị lỗi khi mở form này
             viewer = new ReportViewer();
             viewer.Dock = DockStyle.Fill;
             Controls.Add(viewer);
 
-            // Mẫu in .rdlc được nhúng vào chương trình (EmbeddedResource trong QLHSSV.csproj)
             using (Stream? luong = Assembly.GetExecutingAssembly().GetManifestResourceStream(mauIn))
             {
                 if (luong == null)
@@ -42,8 +40,6 @@ namespace QLHSSV
                 viewer.RefreshReport();
             };
         }
-
-        // ---------- Hai hàm gọi nhanh dùng ở frmSinhVien và frmBangDiem ----------
 
         public static void inHoSo(string maSV)
         {

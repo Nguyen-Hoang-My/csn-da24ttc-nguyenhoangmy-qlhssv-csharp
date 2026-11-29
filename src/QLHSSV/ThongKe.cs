@@ -20,7 +20,6 @@ namespace QLHSSV
             "Khoa", "Ngành", "Khóa học", "Xếp loại học lực (tích lũy)", "Tình trạng nộp giấy tờ"
         };
 
-        // Điều kiện lọc chung theo khóa học và ngành ('' = tất cả)
         const string DieuKienLoc = "(@khoa = '' OR v.MAKHOAHOC = @khoa) AND (@nganh = '' OR v.MANGANH = @nganh)";
 
         const string CotTinhTrang =
@@ -37,22 +36,22 @@ namespace QLHSSV
             string sql;
             switch (kieu)
             {
-                case 0: // theo khoa
+                case 0:
                     sql = "SELECT v.MAKHOA AS MANHOM, v.TENKHOA AS NHOM, COUNT(*) AS TONG, " + CotTinhTrang + CotTiLe +
                           " FROM vw_SinhVienTongHop v WHERE " + DieuKienLoc +
                           " GROUP BY v.MAKHOA, v.TENKHOA ORDER BY v.TENKHOA";
                     break;
-                case 1: // theo ngành
+                case 1:
                     sql = "SELECT v.MANGANH AS MANHOM, v.TENNGANH AS NHOM, COUNT(*) AS TONG, " + CotTinhTrang + CotTiLe +
                           " FROM vw_SinhVienTongHop v WHERE " + DieuKienLoc +
                           " GROUP BY v.MANGANH, v.TENNGANH ORDER BY v.TENNGANH";
                     break;
-                case 2: // theo khóa học
+                case 2:
                     sql = "SELECT v.MAKHOAHOC AS MANHOM, v.TENKHOAHOC AS NHOM, COUNT(*) AS TONG, " + CotTinhTrang + CotTiLe +
                           " FROM vw_SinhVienTongHop v WHERE " + DieuKienLoc +
                           " GROUP BY v.MAKHOAHOC, v.TENKHOAHOC, v.NAMBATDAU ORDER BY v.NAMBATDAU DESC";
                     break;
-                case 3: // theo xếp loại: hiện đủ các mức kể cả mức không có sinh viên nào
+                case 3:
                     sql = "SELECT m.TEN AS MANHOM, m.TEN AS NHOM, COUNT(v.MASV) AS TONG, " +
                           "CAST(ROUND(COUNT(v.MASV) * 100.0 / NULLIF(SUM(COUNT(v.MASV)) OVER (), 0), 2) AS decimal(5,2)) AS TILE " +
                           "FROM (VALUES (1, N'Xuất sắc'), (2, N'Giỏi'), (3, N'Khá'), (4, N'Trung bình'), " +
@@ -60,7 +59,7 @@ namespace QLHSSV
                           "LEFT JOIN vw_SinhVienTongHop v ON v.XEPLOAI = m.TEN AND " + DieuKienLoc +
                           " GROUP BY m.THUTU, m.TEN ORDER BY m.THUTU";
                     break;
-                default: // tình trạng nộp giấy tờ bắt buộc, theo ngành
+                default:
                     sql = "SELECT v.MANGANH AS MANHOM, v.TENNGANH AS NHOM, COUNT(*) AS TONG, " +
                           "SUM(CASE WHEN v.SOGIAYTOTHIEU = 0 THEN 1 ELSE 0 END) AS DUGIAYTO, " +
                           "SUM(CASE WHEN v.SOGIAYTOTHIEU > 0 THEN 1 ELSE 0 END) AS THIEUGIAYTO, " + CotTiLe +
@@ -71,10 +70,8 @@ namespace QLHSSV
             return db.execute(sql, new SqlParameter("@khoa", maKhoaHoc), new SqlParameter("@nganh", maNganh));
         }
 
-        // Danh sách sinh viên của một nhóm (maNhom = '' thì lấy hết theo bộ lọc)
         public DataTable danhSach(int kieu, string maNhom, string maKhoaHoc, string maNganh)
         {
-            // tên cột lấy từ danh sách cố định, không lấy từ người dùng nhập
             string[] cotNhom = { "MAKHOA", "MANGANH", "MAKHOAHOC", "XEPLOAI", "MANGANH" };
             string sql =
                 "SELECT v.MASV, v.HOTEN, v.NGAYSINH, v.GIOITINH, v.MALOP, v.TENNGANH, v.TENKHOA, v.TENKHOAHOC, " +

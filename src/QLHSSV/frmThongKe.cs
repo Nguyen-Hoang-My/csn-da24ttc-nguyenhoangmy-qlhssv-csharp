@@ -6,10 +6,9 @@ namespace QLHSSV
     public partial class frmThongKe : Form
     {
         ThongKe thongKe;
-        bool dangNap = false;          // chặn sự kiện khi đang gán DataSource cho combobox
+        bool dangNap = false;
         DataTable? bangThongKe;
 
-        // tiêu đề tiếng Việt cho các cột có thể xuất hiện
         static readonly Dictionary<string, string> TieuDe = new()
         {
             ["NHOM"] = "Nhóm", ["TONG"] = "Số SV", ["NU"] = "Nữ", ["DANGHOC"] = "Đang học",
@@ -80,7 +79,7 @@ namespace QLHSSV
             try
             {
                 bangThongKe = thongKe.thongKe(cboLoai.SelectedIndex, maKhoaHoc, maNganh);
-                dangNap = true;                       // không nạp chi tiết nhiều lần khi lưới đổi dữ liệu
+                dangNap = true;
                 dgvThongKe.DataSource = bangThongKe;
                 dgvThongKe.Columns["MANHOM"].Visible = false;
                 datTieuDe(dgvThongKe);
@@ -105,11 +104,10 @@ namespace QLHSSV
             }
         }
 
-        // Chưa chọn dòng nào thì hiện toàn bộ sinh viên theo bộ lọc
         void napChiTiet()
         {
             if (dangNap) return;
-            pnlBieuDo.Invalidate();              // tô màu cột đang chọn trên biểu đồ
+            pnlBieuDo.Invalidate();
             string maNhom = "", tenNhom = "";
             if (dgvThongKe.SelectedRows.Count > 0)
             {
@@ -142,7 +140,6 @@ namespace QLHSSV
                 if (TieuDe.TryGetValue(c.Name, out string? td)) c.HeaderText = td;
         }
 
-        // Biểu đồ cột ngang vẽ tay bằng GDI+ (WinForms trên .NET mới không còn control Chart)
         void pnlBieuDo_Paint(object? sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics;
@@ -184,7 +181,6 @@ namespace QLHSSV
         {
             if (bangThongKe == null) return;
             string loc = "Khóa: " + cboKhoaHoc.Text + ", ngành: " + cboNganh.Text;
-            // xuất danh sách toàn bộ sinh viên theo bộ lọc, không chỉ nhóm đang chọn
             dgvThongKe.ClearSelection();
             XuatExcel.xuat("ThongKe",
                 ("Thống kê", "THỐNG KÊ SINH VIÊN THEO " + cboLoai.Text.ToUpper() + " (" + loc + ")", dgvThongKe),

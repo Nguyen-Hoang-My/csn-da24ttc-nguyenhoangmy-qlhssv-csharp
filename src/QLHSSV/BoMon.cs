@@ -13,7 +13,6 @@ namespace QLHSSV
             db = new ThaotacCSDL();
         }
 
-        
         const string cauLay =
             "SELECT b.MABOMON, b.TENBOMON, b.MAKHOA, k.TENKHOA, b.TRUONGBOMON, b.EMAILBOMON, " +
             "b.SONOIBOBOMON, b.TRANGTHONGTINBOMON, b.MOTABOMON " +
@@ -24,7 +23,6 @@ namespace QLHSSV
             return db.execute(cauLay + "ORDER BY b.MABOMON");
         }
 
-        // Tìm theo mã bộ môn, tên bộ môn hoặc tên khoa
         public DataTable timBoMon(string tuKhoa)
         {
             string sql = cauLay + "WHERE b.MABOMON LIKE @tk OR b.TENBOMON LIKE @tk OR k.TENKHOA LIKE @tk " +
@@ -32,7 +30,6 @@ namespace QLHSSV
             return db.execute(sql, new SqlParameter("@tk", "%" + tuKhoa.Trim() + "%"));
         }
 
-        // Danh sách khoa để đổ vào ComboBox chọn khoa
         public DataTable getDanhSachKhoa()
         {
             return db.execute("SELECT MAKHOA, TENKHOA FROM KHOA ORDER BY TENKHOA");
@@ -44,7 +41,6 @@ namespace QLHSSV
             return db.execute(sql, new SqlParameter("@ma", maBoMon.Trim())).Rows.Count > 0;
         }
 
-        // Bộ môn đang quản lý bao nhiêu ngành
         public int demNganh(string maBoMon)
         {
             string sql = "SELECT MANGANH FROM NGANH WHERE MABOMON = @ma";
@@ -61,7 +57,6 @@ namespace QLHSSV
                                                      soNoiBo, trangThongTin, moTa));
         }
 
-        // Sửa theo mã bộ môn
         public int suaBoMon(string ma, string maKhoa, string ten, string truongBoMon, string email,
                             string soNoiBo, string trangThongTin, string moTa)
         {
@@ -94,7 +89,6 @@ namespace QLHSSV
             };
         }
 
-        
         object rongThiNull(string giaTri)
         {
             if (string.IsNullOrWhiteSpace(giaTri)) return DBNull.Value;

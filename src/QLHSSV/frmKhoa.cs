@@ -13,7 +13,6 @@ namespace QLHSSV
             InitializeComponent();
             khoa = new Khoa();
 
-            // Nối sự kiện với hàm xử lý
             Load += frmKhoa_Load;
             dgvKhoa.CellClick += dgvKhoa_CellClick;
             btnThem.Click += btnThem_Click;
@@ -25,18 +24,15 @@ namespace QLHSSV
 
         void frmKhoa_Load(object? sender, EventArgs e)
         {
-            // Loại đơn vị: chỉ cho chọn trong danh sách
             cboLoaiDonVi.DropDownStyle = ComboBoxStyle.DropDownList;
             cboLoaiDonVi.Items.Clear();
             cboLoaiDonVi.Items.AddRange(new object[] { "Khoa", "Trường", "Viện", "Trung tâm" });
 
-            // Lưới chỉ để xem và chọn dòng
             dgvKhoa.ReadOnly = true;
             dgvKhoa.AllowUserToAddRows = false;
             dgvKhoa.MultiSelect = false;
             dgvKhoa.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
 
-            // Giới hạn số ký tự theo đúng độ dài cột trong CSDL
             txtMaKhoa.MaxLength = 10;
             txtTenKhoa.MaxLength = 100;
             txtTenTiengAnh.MaxLength = 100;
@@ -53,7 +49,6 @@ namespace QLHSSV
             lamMoi();
         }
 
-        // Đổ dữ liệu lên lưới và đặt lại tiêu đề cột bằng tiếng Việt
         void napLuoi(DataTable bang)
         {
             dgvKhoa.DataSource = bang;
@@ -73,7 +68,6 @@ namespace QLHSSV
             dgvKhoa.ClearSelection();
         }
 
-        // Xóa trắng các ô nhập, trở về trạng thái sẵn sàng thêm mới
         void lamMoi()
         {
             txtMaKhoa.Clear();
@@ -89,15 +83,14 @@ namespace QLHSSV
             txtDiaChi.Clear();
             txtMoTa.Clear();
 
-            txtMaKhoa.Enabled = true;      // đang thêm mới thì được gõ mã
+            txtMaKhoa.Enabled = true;
             btnThem.Enabled = true;
-            btnSua.Enabled = false;        // chưa chọn dòng nào thì chưa sửa, xóa được
+            btnSua.Enabled = false;
             btnXoa.Enabled = false;
             dgvKhoa.ClearSelection();
             txtMaKhoa.Focus();
         }
 
-        // Kiểm tra các ô bắt buộc. Trả về true nếu hợp lệ.
         bool duLieuHopLe()
         {
             if (txtMaKhoa.Text.Trim() == "")
@@ -121,10 +114,9 @@ namespace QLHSSV
             return true;
         }
 
-        // Bấm vào một dòng trên lưới: đưa dữ liệu dòng đó lên các ô nhập
         void dgvKhoa_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;    // bấm vào hàng tiêu đề thì bỏ qua
+            if (e.RowIndex < 0) return;
             DataGridViewRow dong = dgvKhoa.Rows[e.RowIndex];
 
             txtMaKhoa.Text = layO(dong, "MAKHOA");
@@ -140,13 +132,12 @@ namespace QLHSSV
             txtDiaChi.Text = layO(dong, "DIACHIKHOA");
             txtMoTa.Text = layO(dong, "MOTAKHOA");
 
-            txtMaKhoa.Enabled = false;     // mã là khóa chính, không cho sửa
+            txtMaKhoa.Enabled = false;
             btnThem.Enabled = false;
             btnSua.Enabled = true;
             btnXoa.Enabled = true;
         }
 
-        // Lấy giá trị một ô dưới dạng chuỗi (ô NULL thì trả về chuỗi rỗng)
         string layO(DataGridViewRow dong, string tenCot)
         {
             return dong.Cells[tenCot].Value?.ToString() ?? "";

@@ -37,7 +37,6 @@ namespace QLHSSV
                 "WHERE s.MASV = @sv";
             DataTable kq = db.execute(sql, new SqlParameter("@sv", maSV));
 
-            // Ảnh thẻ lưu dạng đường dẫn tương đối (AnhThe\MASV.jpg) nên đọc file ra mảng byte cho mẫu in
             kq.Columns.Add("ANH", typeof(byte[]));
             kq.Columns.Add("ANHMIME", typeof(string));
             foreach (DataRow r in kq.Rows)
@@ -53,7 +52,6 @@ namespace QLHSSV
             return kq;
         }
 
-        // Liệt kê toàn bộ giấy tờ trong danh mục, đánh dấu cái nào sinh viên đã nộp
         public DataTable getGiayTo(string maSV)
         {
             string sql =
@@ -66,7 +64,6 @@ namespace QLHSSV
             return db.execute(sql, new SqlParameter("@sv", maSV));
         }
 
-        // Thông tin đầu trang của bảng điểm
         public DataTable getThongTinBangDiem(string maSV)
         {
             string sql =

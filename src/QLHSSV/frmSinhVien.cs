@@ -35,11 +35,10 @@ namespace QLHSSV
             cboTinh.SelectedIndexChanged += (s, e) => napXa();
             btnChonAnh.Click += btnChonAnh_Click;
             btnBoAnh.Click += (s, e) => { anhThe = ""; hienAnh(); };
-            
+
             clbGiayTo.ItemCheck += (s, e) => BeginInvoke(new Action(capNhatGiayToThieu));
         }
 
-        
         public frmSinhVien(string maSVChiXem) : this()
         {
             this.maSVChiXem = maSVChiXem;
@@ -47,7 +46,6 @@ namespace QLHSSV
 
         void frmSinhVien_Load(object? sender, EventArgs e)
         {
-            
             cboGioiTinh.DropDownStyle = ComboBoxStyle.DropDownList;
             cboGioiTinh.Items.AddRange(new object[] { "Nam", "Nữ" });
             cboHeDaoTao.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -56,7 +54,7 @@ namespace QLHSSV
             cboTinhTrang.Items.AddRange(new object[] { "Đang học", "Bảo lưu", "Thôi học", "Đã tốt nghiệp" });
             cboKhuVuc.DropDownStyle = ComboBoxStyle.DropDownList;
             cboKhuVuc.Items.AddRange(new object[] { "", "KV1", "KV2-NT", "KV2", "KV3" });
-            
+
             cboPhuongThuc.Items.AddRange(new object[] { "Điểm thi tốt nghiệp THPT", "Học bạ THPT",
                                                         "Đánh giá năng lực", "Xét tuyển thẳng" });
 
@@ -65,7 +63,6 @@ namespace QLHSSV
             dgvSinhVien.MultiSelect = false;
             dgvSinhVien.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
 
-            
             txtMaSV.MaxLength = 10; txtHoLot.MaxLength = 50; txtTen.MaxLength = 20;
             txtSoCCCD.MaxLength = 12; txtDanToc.MaxLength = 30; txtTonGiao.MaxLength = 30;
             txtQuocTich.MaxLength = 30; txtNoiSinh.MaxLength = 100; txtQueQuan.MaxLength = 100;
@@ -92,7 +89,6 @@ namespace QLHSSV
             }
         }
 
-        
         void cheDoChiXem()
         {
             Text = "Hồ sơ của tôi";
@@ -120,8 +116,6 @@ namespace QLHSSV
             hienSinhVien(sv);
         }
 
-        
-
         void napDanhMuc()
         {
             dangNapDanhMuc = true;
@@ -131,7 +125,7 @@ namespace QLHSSV
             cboXa.DropDownStyle = ComboBoxStyle.DropDownList;
             cboXa.DisplayMember = "TENXA";
             cboXa.ValueMember = "MAXA";
-            
+
             ganCombo(cboLocNganh, themDongTatCa(sinhVien.getDanhSachNganh(), "MANGANH", "TENNGANH"),
                      "TENNGANH", "MANGANH");
             ganCombo(cboLocKhoaHoc, themDongTatCa(sinhVien.getDanhSachKhoaHoc(), "MAKHOAHOC", "TENKHOAHOC"),
@@ -159,7 +153,6 @@ namespace QLHSSV
             c.DataSource = bang;
         }
 
-        
         DataTable themDongTatCa(DataTable bang, string cotMa, string cotTen)
         {
             DataRow dong = bang.NewRow();
@@ -169,15 +162,12 @@ namespace QLHSSV
             return bang;
         }
 
-        
         void napXa()
         {
             if (dangNapDanhMuc) return;
             string maTinh = cboTinh.SelectedValue as string ?? "";
             cboXa.DataSource = sinhVien.getDanhSachXa(maTinh);
         }
-
-        
 
         void napLuoi()
         {
@@ -209,8 +199,6 @@ namespace QLHSSV
             }
         }
 
-        
-
         void lamMoi()
         {
             foreach (TextBox t in new[] { txtMaSV, txtHoLot, txtTen, txtSoCCCD, txtTonGiao, txtNoiSinh,
@@ -219,7 +207,6 @@ namespace QLHSSV
                                           txtToHop, txtDiemXT, txtDoiTuong })
                 t.Clear();
 
-            
             txtDanToc.Text = "Kinh";
             txtQuocTich.Text = "Việt Nam";
             dtpNgaySinh.Value = new DateTime(DateTime.Today.Year - 18, 1, 1);
@@ -266,10 +253,8 @@ namespace QLHSSV
             }
         }
 
-        
         void hienSinhVien(DataRow sv)
         {
-            
             txtMaSV.Text = chuoi(sv, "MASV");
             txtHoLot.Text = chuoi(sv, "HOLOT");
             txtTen.Text = chuoi(sv, "TEN");
@@ -292,7 +277,6 @@ namespace QLHSSV
             txtNoiSinh.Text = chuoi(sv, "NOISINH");
             txtQueQuan.Text = chuoi(sv, "QUEQUAN");
 
-            
             cboNganh.SelectedValue = chuoi(sv, "MANGANH");
             cboKhoaHoc.SelectedValue = chuoi(sv, "MAKHOAHOC");
             txtMaLop.Text = chuoi(sv, "MALOP");
@@ -300,7 +284,6 @@ namespace QLHSSV
             dtpNgayNhapHoc.Value = (DateTime)sv["NGAYNHAPHOC"];
             chonMuc(cboTinhTrang, chuoi(sv, "TINHTRANG"));
 
-            
             txtSDT.Text = chuoi(sv, "SODIENTHOAI");
             txtEmail.Text = chuoi(sv, "EMAIL");
             txtEmailPhu.Text = chuoi(sv, "EMAILPHU");
@@ -309,7 +292,6 @@ namespace QLHSSV
             txtSoNha.Text = chuoi(sv, "SONHA");
             txtTenDuong.Text = chuoi(sv, "TENDUONG");
 
-            
             txtHoTenCha.Text = chuoi(sv, "HOTENCHA");
             txtHoTenMe.Text = chuoi(sv, "HOTENME");
             txtTruongTHPT.Text = chuoi(sv, "TRUONGTHPT");
@@ -321,11 +303,9 @@ namespace QLHSSV
             txtDoiTuong.Text = chuoi(sv, "DOITUONGUUTIEN");
             chonMuc(cboKhuVuc, chuoi(sv, "KHUVUCUUTIEN"));
 
-            
             anhThe = chuoi(sv, "ANHTHE");
             hienAnh();
 
-            
             HashSet<string> daNop = new HashSet<string>();
             foreach (DataRow r in sinhVien.getGiayToDaNop(txtMaSV.Text).Rows)
                 daNop.Add(r["MAGIAYTO"].ToString() ?? "");
@@ -337,7 +317,7 @@ namespace QLHSSV
             btnThem.Enabled = false;
             btnSua.Enabled = true;
             btnXoa.Enabled = true;
-            btnInHoSo.Enabled = true;   // chỉ in hồ sơ đã lưu trong CSDL
+            btnInHoSo.Enabled = true;
         }
 
         string chuoi(DataRow dong, string cot)
@@ -345,7 +325,6 @@ namespace QLHSSV
             return dong[cot] == DBNull.Value ? "" : dong[cot].ToString() ?? "";
         }
 
-        
         void chonMuc(ComboBox c, string giaTri)
         {
             int viTri = c.Items.IndexOf(giaTri);
@@ -357,7 +336,6 @@ namespace QLHSSV
             c.SelectedIndex = viTri;
         }
 
-       
         bool baoLoi(Control o, string thongBao)
         {
             Control? cha = o.Parent;
@@ -432,13 +410,11 @@ namespace QLHSSV
             return null;
         }
 
-        
         string? rong(string s)
         {
             return string.IsNullOrWhiteSpace(s) ? null : s.Trim();
         }
 
-        
         Dictionary<string, object?> layDuLieu()
         {
             return new Dictionary<string, object?>
@@ -480,8 +456,6 @@ namespace QLHSSV
             };
         }
 
-      
-
         List<string> giayToDaChon()
         {
             return clbGiayTo.CheckedItems.Cast<MucGiayTo>().Select(g => g.Ma).ToList();
@@ -507,8 +481,6 @@ namespace QLHSSV
             }
         }
 
-        
-
         void btnChonAnh_Click(object? sender, EventArgs e)
         {
             string maSV = txtMaSV.Text.Trim();
@@ -522,7 +494,6 @@ namespace QLHSSV
             if (hop.ShowDialog() != DialogResult.OK) return;
             try
             {
-                
                 string thuMuc = Path.Combine(Application.StartupPath, "AnhThe");
                 Directory.CreateDirectory(thuMuc);
                 string tenFile = maSV + Path.GetExtension(hop.FileName).ToLower();
@@ -546,13 +517,11 @@ namespace QLHSSV
             if (anhThe == "") return;
             string duongDan = Path.Combine(Application.StartupPath, anhThe);
             if (!File.Exists(duongDan)) return;
-            
+
             using (FileStream fs = new FileStream(duongDan, FileMode.Open, FileAccess.Read))
             using (Image goc = Image.FromStream(fs))
                 picAnhThe.Image = new Bitmap(goc);
         }
-
-        
 
         void btnThem_Click(object? sender, EventArgs e)
         {
@@ -638,7 +607,6 @@ namespace QLHSSV
         }
     }
 
-    
     class MucGiayTo
     {
         public string Ma = "";

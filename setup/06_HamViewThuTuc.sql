@@ -27,6 +27,31 @@ alter table HOCPHAN   add constraint CK_HOCPHAN_SOTINCHI  check (SOTINCHI betwee
 alter table HOCPHAN   add constraint CK_HOCPHAN_TYLE      check (TYLEQUATRINH between 0 and 1)
 go
 
+/*------------------ Rang buoc tren cac bang khac ---------------*/
+-- Quy tac QT5, QT6, QT11 trong bao cao (Bang 3.1)
+alter table SINHVIEN  drop constraint if exists CK_SINHVIEN_SOCCCD
+alter table SINHVIEN  drop constraint if exists CK_SINHVIEN_GIOITINH
+alter table KHOAHOC   drop constraint if exists CK_KHOAHOC_NAM
+alter table HOCKY     drop constraint if exists CK_HOCKY_NGAY
+alter table NGANH     drop constraint if exists CK_NGANH_THOIGIAN
+alter table SINHVIEN  drop constraint if exists DF_SINHVIEN_QUOCTICH
+alter table DANGKYHOC drop constraint if exists DF_DANGKYHOC_NGAYDK
+alter table HOCPHAN   drop constraint if exists DF_HOCPHAN_TYLE
+drop index if exists UQ_TAIKHOAN_MASV on TAIKHOAN
+go
+alter table SINHVIEN  add constraint CK_SINHVIEN_SOCCCD   check (len(SOCCCD) = 12 and SOCCCD not like '%[^0-9]%')
+alter table SINHVIEN  add constraint CK_SINHVIEN_GIOITINH check (GIOITINH in (N'Nam', N'Nữ'))
+alter table KHOAHOC   add constraint CK_KHOAHOC_NAM       check (NAMKETTHUC > NAMBATDAU)
+alter table HOCKY     add constraint CK_HOCKY_NGAY        check (NGAYKETTHUC > NGAYBATDAU)
+alter table NGANH     add constraint CK_NGANH_THOIGIAN    check (THOIGIANDAOTAO > 0 and THOIGIANDAOTAO <= 7)
+alter table SINHVIEN  add constraint DF_SINHVIEN_QUOCTICH default N'Việt Nam' for QUOCTICH
+alter table DANGKYHOC add constraint DF_DANGKYHOC_NGAYDK  default getdate() for NGAYDANGKY
+alter table HOCPHAN   add constraint DF_HOCPHAN_TYLE      default 0.50 for TYLEQUATRINH
+go
+-- Moi sinh vien co toi da mot tai khoan; tai khoan ADMIN, GIAOVU co MASV rong nen khong bi rang buoc
+create unique index UQ_TAIKHOAN_MASV on TAIKHOAN (MASV) where MASV is not null
+go
+
 /*------------------------- Ham ---------------------------------*/
 -- Diem hoc phan = lam tron(QT * tyle + Thi * (1 - tyle), 1). Chua co diem thi thi tra ve NULL.
 -- Co diem thi lan 2 thi dung diem lan 2 thay diem lan 1, va diem hoc phan toi da 6,9.

@@ -7,7 +7,7 @@ namespace QLHSSV
     {
         DangKyHoc dangKyHoc;
         string maSVChiXem = "";
-        string maSVDangXem = "";   // sinh viên đang hiện bảng điểm, dùng cho nút In
+        string maSVDangXem = "";
 
         public frmBangDiem()
         {
@@ -45,7 +45,7 @@ namespace QLHSSV
                 lbMaSV.Visible = false;
                 txtMaSV.Visible = false;
                 btnXem.Visible = false;
-                btnIn.Visible = false;      // in ấn là việc của giáo vụ
+                btnIn.Visible = false;
                 lblSinhVien.Left = lbMaSV.Left;
                 napBangDiem(maSVChiXem);
             }
