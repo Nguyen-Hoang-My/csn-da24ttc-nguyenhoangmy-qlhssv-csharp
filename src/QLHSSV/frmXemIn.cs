@@ -31,7 +31,7 @@ namespace QLHSSV
 
             DateTime homNay = DateTime.Today;
             viewer.LocalReport.SetParameters(new ReportParameter("NgayIn",
-                "Trà Vinh, ngày " + homNay.Day.ToString("00") + " tháng " + homNay.Month.ToString("00") + " năm " + homNay.Year));
+                "Vĩnh Long, ngày " + homNay.Day.ToString("00") + " tháng " + homNay.Month.ToString("00") + " năm " + homNay.Year));
 
             Load += (s, e) =>
             {
