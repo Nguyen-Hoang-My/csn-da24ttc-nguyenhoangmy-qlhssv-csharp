@@ -82,7 +82,7 @@ namespace QLHSSV
         {
             string s = txtThoiGian.Text.Trim().Replace(',', '.');
             if (decimal.TryParse(s, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal kq)
-                && kq >= 1 && kq <= 9.9m)
+                && kq >= 1 && kq <= 7)
                 return Math.Round(kq, 1);
             return -1;
         }
@@ -109,7 +109,7 @@ namespace QLHSSV
             }
             if (docThoiGian() < 0)
             {
-                MessageBox.Show("Số năm đào tạo phải là số từ 1 đến 9.9, ví dụ 4 hoặc 4.5.", "Sai dữ liệu");
+                MessageBox.Show("Số năm đào tạo phải là số từ 1 đến 7, ví dụ 4 hoặc 4.5.", "Sai dữ liệu");
                 txtThoiGian.Focus();
                 return false;
             }
