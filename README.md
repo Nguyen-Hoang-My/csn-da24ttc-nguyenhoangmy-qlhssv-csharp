@@ -17,7 +17,7 @@
 
 ## Chức năng chính
 
-- Quản lý danh mục: khoa, bộ môn (thuộc khoa), ngành học (thuộc bộ môn), khóa học
+- Quản lý danh mục: khoa, bộ môn (thuộc khoa), ngành học (thuộc bộ môn), khóa học, học kỳ
 - Quản lý sinh viên theo ngành và khóa, gồm hồ sơ nhập học và địa chỉ (tỉnh/thành phố, xã/phường, số nhà, tên đường)
 - Quản lý học phần và chương trình học của từng ngành
 - Đăng ký học theo học kỳ: chỉ được đăng ký học phần thuộc chương trình học, không đăng ký trùng
@@ -28,11 +28,11 @@
 
 ## Công nghệ
 
-- Ngôn ngữ: C# (Windows Forms), .NET
-- Cơ sở dữ liệu: Microsoft SQL Server, truy cập qua ADO.NET
-- Kiến trúc: 3 lớp (GUI – BLL – DAL)
-- Báo cáo: Microsoft Report Viewer (RDLC); xuất Excel: ClosedXML
-- Công cụ: Visual Studio, SQL Server Management Studio, draw.io / StarUML, Git/GitHub
+- Ngôn ngữ: C# (Windows Forms), .NET 10 (`net10.0-windows`)
+- Cơ sở dữ liệu: Microsoft SQL Server 2025 Express, truy cập qua ADO.NET (`Microsoft.Data.SqlClient` 7.1.2)
+- Kiến trúc: 3 lớp (giao diện `frm*` – xử lý nghiệp vụ theo từng bảng – truy cập dữ liệu `ThaotacCSDL`)
+- In ấn: RDLC + ReportViewer (`ReportViewerCore.WinForms` 15.1.33); xuất Excel: `ClosedXML` 0.105.1
+- Công cụ: Visual Studio, SQL Server Management Studio, PowerDesigner (CDM/PDM), Git/GitHub
 
 ## Cấu trúc thư mục
 
@@ -50,14 +50,56 @@
 
 ## Cài đặt và chạy chương trình
 
-*Đang cập nhật. Phần này sẽ được bổ sung khi có script CSDL và bản chạy được đầu tiên.*
+### 1. Yêu cầu
+
+- Windows 10/11
+- SQL Server (bản Express trở lên), instance mặc định `localhost\SQLEXPRESS`, đăng nhập bằng Windows Authentication
+- SQL Server Management Studio (SSMS)
+- Visual Studio 2026 có workload *.NET desktop development* (hoặc .NET 10 SDK)
+
+### 2. Tạo cơ sở dữ liệu
+
+Mở SSMS, chạy lần lượt các script trong thư mục `setup` **đúng thứ tự**:
+
+| Script | Nội dung |
+|---|---|
+| `01_TaoCSDL.sql` | Tạo CSDL `QLHSSV`, 14 bảng, khóa chính, khóa ngoại (sinh từ PDM của PowerDesigner) |
+| `02_DuLieuMau.sql` | Danh mục: 3 khoa, 9 bộ môn, 10 ngành, 4 khóa học, tỉnh/thành, xã/phường, giấy tờ; tài khoản `admin`, `giaovu` |
+| `03_SinhVienMau.sql` | 6 sinh viên mẫu |
+| `04_TaiKhoanSinhVienMau.sql` | Tài khoản của 6 sinh viên mẫu |
+| `05_HocPhanHocKyMau.sql` | 23 học phần, chương trình học của 10 ngành, 10 học kỳ |
+| `06_HamViewThuTuc.sql` | Ràng buộc CHECK/DEFAULT/UNIQUE, hàm, view, stored procedure, trigger |
+| `07_DangKyDiemMau.sql` | Đăng ký học và điểm tái hiện ví dụ tính tay trong báo cáo |
+| `08_ThongKe.sql` | View phục vụ thống kê |
+| `09_DuLieuMauLon.sql` | 144 sinh viên giả lập kèm giấy tờ, tài khoản, đăng ký học và điểm nhiều học kỳ |
+
+Các script đều chạy lại được. Muốn làm lại từ đầu thì chạy lại từ `01`.
+
+> Nếu SQL Server không dùng instance `SQLEXPRESS`, sửa chuỗi kết nối trong `src/QLHSSV/ThaotacCSDL.cs`:
+> `Data Source=localhost\SQLEXPRESS; Database=QLHSSV; Integrated Security=True; TrustServerCertificate=True`
+
+### 3. Chạy chương trình
+
+1. Mở `src/QLHSSV/QLHSSV.slnx` bằng Visual Studio.
+2. Build (Visual Studio tự tải các gói NuGet ở lần build đầu).
+3. Chạy (F5), đăng nhập bằng một trong các tài khoản:
+
+| Vai trò | Tên đăng nhập | Mật khẩu | Quyền |
+|---|---|---|---|
+| Quản trị | `admin` | `Admin@123` | Tài khoản, toàn bộ danh mục |
+| Cán bộ giáo vụ | `giaovu` | `Giaovu@123` | Hồ sơ sinh viên, đăng ký học, nhập điểm, bảng điểm, in ấn, thống kê |
+| Sinh viên | mã sinh viên, ví dụ `110124001` | mã sinh viên | Chỉ xem hồ sơ, đăng ký học và bảng điểm của mình |
+
+Đăng xuất (menu *Hệ thống*) sẽ quay về form đăng nhập để đổi tài khoản.
 
 ## Tiến độ
 
 | Tuần | Thời gian | Nội dung chính | Trạng thái |
 |---|---|---|---|
-| 1 | 12/10 – 18/10/2026 | Khảo sát, phân tích yêu cầu, thiết kế CSDL, tạo repository | Đang thực hiện |
-| 2 | 02/11 – 08/11/2026 | Hoàn thiện CSDL, đăng nhập – phân quyền, các form danh mục | Chưa bắt đầu |
-| 3 | 23/11 – 29/11/2026 | Sinh viên, học phần – chương trình học, đăng ký học, điểm | Chưa bắt đầu |
-| 4 | 14/12 – 20/12/2026 | In ấn, thống kê, xuất Excel, kiểm thử, hoàn thiện báo cáo | Chưa bắt đầu |
+| 1 | 12/10 – 18/10/2026 | Khảo sát, phân tích yêu cầu, thiết kế CSDL, tạo repository | Hoàn thành |
+| 2 | 02/11 – 08/11/2026 | Hoàn thiện CSDL, đăng nhập – phân quyền, các form danh mục | Hoàn thành |
+| 3 | 23/11 – 29/11/2026 | Sinh viên, học phần – chương trình học, đăng ký học, điểm | Hoàn thành |
+| 4 | 14/12 – 20/12/2026 | In ấn, thống kê, xuất Excel, kiểm thử, hoàn thiện báo cáo | Đang thực hiện (in ấn, thống kê, xuất Excel đã xong) |
 | | 28/12/2026 | Nộp quyển báo cáo và link GitHub | |
+
+Báo cáo tiến độ từng tuần nằm trong thư mục [`progress-report`](progress-report).

@@ -1,6 +1,6 @@
 ﻿/*==============================================================*/
 /* 05_HocPhanHocKyMau.sql - Hoc phan, chuong trinh hoc, hoc ky  */
-/* Chay SAU 02_DuLieuMau.sql (can co 4 nganh mau).              */
+/* Chay SAU 02_DuLieuMau.sql (can co 10 nganh mau).             */
 /* Du lieu gia de thu chuong trinh. Ty le diem qua trinh 50%   */
 /* theo QD 4363/QD-DHTV (he chinh quy).                         */
 /* Chay lai nhieu lan duoc: xoa du lieu mau cu roi them lai     */
@@ -85,7 +85,28 @@ insert into CHUONGTRINHHOC (MANGANH, MAHP, HOCKYDUKIEN, BATBUOC) values
    ('7220201', 'NN1001', 1, 1),
    ('7220201', 'NN2001', 1, 1),
    ('7220201', 'NN1002', 2, 1),
-   ('7220201', 'NN2002', 2, 1)
+   ('7220201', 'NN2002', 2, 1),
+   ('7480104', 'CB1001', 1, 1),
+   ('7480104', 'CB1002', 1, 1),
+   ('7480104', 'IT1001', 1, 1),
+   ('7480104', 'IT2002', 3, 1),
+   ('7480104', 'IT3001', 5, 1),
+   ('7480102', 'CB1001', 1, 1),
+   ('7480102', 'IT1001', 1, 1),
+   ('7480102', 'IT2004', 3, 1),
+   ('7480102', 'IT2005', 4, 1),
+   ('7480202', 'CB1001', 1, 1),
+   ('7480202', 'IT1001', 1, 1),
+   ('7480202', 'IT2004', 3, 1),
+   ('7480202', 'IT2005', 4, 0),
+   ('7340101', 'CB1001', 1, 1),
+   ('7340101', 'KT1001', 1, 1),
+   ('7340101', 'KT1002', 2, 0),
+   ('7340201', 'CB1001', 1, 1),
+   ('7340201', 'KT1001', 1, 1),
+   ('7340201', 'KT1002', 2, 1),
+   ('7220204', 'CB1001', 1, 1),
+   ('7220204', 'NN1001', 1, 0)
 go
 
 insert into HOCKY (MAHOCKY, TENHOCKY, NAMHOC, HOCKYSO, NGAYBATDAU, NGAYKETTHUC) values

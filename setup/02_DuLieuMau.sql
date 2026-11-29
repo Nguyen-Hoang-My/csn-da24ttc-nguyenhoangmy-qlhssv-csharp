@@ -41,14 +41,25 @@ insert into BOMON (MABOMON, MAKHOA, TENBOMON) values
    ('BMCNTT', 'CNTT', N'Bộ môn Công nghệ thông tin'),
    ('BMCNPM', 'CNTT', N'Bộ môn Công nghệ phần mềm'),
    ('BMKETOAN', 'KT', N'Bộ môn Kế toán'),
-   ('BMTA',   'NN',   N'Bộ môn Tiếng Anh')
+   ('BMTA',   'NN',   N'Bộ môn Tiếng Anh'),
+   ('BMHTTT', 'CNTT', N'Bộ môn Hệ thống thông tin'),
+   ('BMMMT',  'CNTT', N'Bộ môn Mạng máy tính và truyền thông'),
+   ('BMQTKD', 'KT',   N'Bộ môn Quản trị kinh doanh'),
+   ('BMTCNH', 'KT',   N'Bộ môn Tài chính - Ngân hàng'),
+   ('BMTT',   'NN',   N'Bộ môn Tiếng Trung')
 go
 
 insert into NGANH (MANGANH, MABOMON, TENNGANH, THOIGIANDAOTAO) values
    ('7480201', 'BMCNTT',   N'Công nghệ thông tin', 4.0),
    ('7480103', 'BMCNPM',   N'Kỹ thuật phần mềm',   4.0),
    ('7340301', 'BMKETOAN', N'Kế toán',             4.0),
-   ('7220201', 'BMTA',     N'Ngôn ngữ Anh',        4.0)
+   ('7220201', 'BMTA',     N'Ngôn ngữ Anh',        4.0),
+   ('7480104', 'BMHTTT',   N'Hệ thống thông tin',  4.0),
+   ('7480102', 'BMMMT',    N'Mạng máy tính và truyền thông dữ liệu', 4.0),
+   ('7480202', 'BMMMT',    N'An toàn thông tin',   4.5),
+   ('7340101', 'BMQTKD',   N'Quản trị kinh doanh', 3.5),
+   ('7340201', 'BMTCNH',   N'Tài chính - Ngân hàng', 4.0),
+   ('7220204', 'BMTT',     N'Ngôn ngữ Trung Quốc', 4.0)
 go
 
 insert into KHOAHOC (MAKHOAHOC, TENKHOAHOC, NAMBATDAU, NAMKETTHUC) values
