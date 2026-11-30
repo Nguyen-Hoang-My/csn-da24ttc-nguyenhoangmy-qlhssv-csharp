@@ -34,6 +34,7 @@
             lbNganh = new Label();
             cboNganh = new ComboBox();
             btnXuatExcel = new Button();
+            btnInBaoCao = new Button();
             lbKetQua = new Label();
             dgvThongKe = new DataGridView();
             lbBieuDo = new Label();
@@ -90,18 +91,28 @@
             cboNganh.FormattingEnabled = true;
             cboNganh.Location = new Point(630, 12);
             cboNganh.Name = "cboNganh";
-            cboNganh.Size = new Size(220, 23);
+            cboNganh.Size = new Size(170, 23);
             cboNganh.TabIndex = 5;
             //
             // btnXuatExcel
             //
             btnXuatExcel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnXuatExcel.Location = new Point(868, 8);
+            btnXuatExcel.Location = new Point(900, 8);
             btnXuatExcel.Name = "btnXuatExcel";
-            btnXuatExcel.Size = new Size(120, 31);
+            btnXuatExcel.Size = new Size(88, 31);
             btnXuatExcel.TabIndex = 6;
             btnXuatExcel.Text = "Xuất Excel";
             btnXuatExcel.UseVisualStyleBackColor = true;
+            // 
+            // btnInBaoCao
+            // 
+            btnInBaoCao.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnInBaoCao.Location = new Point(808, 8);
+            btnInBaoCao.Name = "btnInBaoCao";
+            btnInBaoCao.Size = new Size(88, 31);
+            btnInBaoCao.TabIndex = 7;
+            btnInBaoCao.Text = "In báo cáo";
+            btnInBaoCao.UseVisualStyleBackColor = true;
             //
             // lbKetQua
             //
@@ -179,6 +190,7 @@
             Controls.Add(lbNganh);
             Controls.Add(cboNganh);
             Controls.Add(btnXuatExcel);
+            Controls.Add(btnInBaoCao);
             Controls.Add(lbKetQua);
             Controls.Add(dgvThongKe);
             Controls.Add(lbBieuDo);
@@ -204,6 +216,7 @@
         private Label lbNganh;
         private ComboBox cboNganh;
         private Button btnXuatExcel;
+        private Button btnInBaoCao;
         private Label lbKetQua;
         private DataGridView dgvThongKe;
         private Label lbBieuDo;

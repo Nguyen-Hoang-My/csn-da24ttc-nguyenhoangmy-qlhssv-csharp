@@ -33,6 +33,7 @@ namespace QLHSSV
             pnlBieuDo.Paint += pnlBieuDo_Paint;
             pnlBieuDo.Resize += (s, e) => pnlBieuDo.Invalidate();
             btnXuatExcel.Click += btnXuatExcel_Click;
+            btnInBaoCao.Click += btnInBaoCao_Click;
         }
 
         void frmThongKe_Load(object? sender, EventArgs e)
@@ -142,7 +143,14 @@ namespace QLHSSV
 
         void pnlBieuDo_Paint(object? sender, PaintEventArgs e)
         {
-            Graphics g = e.Graphics;
+            int dongChon = dgvThongKe.SelectedRows.Count > 0 ? dgvThongKe.SelectedRows[0].Index : -1;
+            veBieuDo(e.Graphics, pnlBieuDo.ClientSize.Width, pnlBieuDo.ClientSize.Height, 1f, 120, dongChon);
+        }
+
+        // Vẽ biểu đồ cột ngang số sinh viên từng nhóm. tiLe: hệ số phóng các khoảng cách (1 = màn hình 96 dpi).
+        // Dùng chung cho khung biểu đồ trên form và ảnh biểu đồ trong báo cáo in.
+        void veBieuDo(Graphics g, int rongVung, int caoVung, float tiLe, int rongNhanGoc, int dongChon)
+        {
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             if (bangThongKe == null || bangThongKe.Rows.Count == 0)
             {
@@ -152,29 +160,78 @@ namespace QLHSSV
 
             int soNhom = bangThongKe.Rows.Count;
             int max = Math.Max(1, bangThongKe.AsEnumerable().Max(r => Convert.ToInt32(r["TONG"])));
-            int rongNhan = 120, le = 8;
-            float cao = (pnlBieuDo.ClientSize.Height - 2 * le) / (float)soNhom;
-            float caoThanh = Math.Min(26, cao * 0.65f);
-            float rongToiDa = pnlBieuDo.ClientSize.Width - rongNhan - 50;
+            float rongNhan = rongNhanGoc * tiLe, le = 8 * tiLe;
+            float cao = (caoVung - 2 * le) / soNhom;
+            float caoThanh = Math.Min(26 * tiLe, cao * 0.65f);
+            float rongToiDa = rongVung - rongNhan - 50 * tiLe;
 
             using Font chu = new Font("Segoe UI", 8.5f);
             using SolidBrush mau = new SolidBrush(Color.FromArgb(52, 120, 196));
             using SolidBrush mauChon = new SolidBrush(Color.FromArgb(230, 126, 34));
             StringFormat canhPhai = new StringFormat { Alignment = StringAlignment.Far, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter };
             StringFormat canhGiua = new StringFormat { LineAlignment = StringAlignment.Center };
-            int dongChon = dgvThongKe.SelectedRows.Count > 0 ? dgvThongKe.SelectedRows[0].Index : -1;
 
             for (int i = 0; i < soNhom; i++)
             {
                 string ten = bangThongKe.Rows[i]["NHOM"].ToString() ?? "";
                 int giaTri = Convert.ToInt32(bangThongKe.Rows[i]["TONG"]);
                 float y = le + i * cao + (cao - caoThanh) / 2;
-                g.DrawString(ten, chu, Brushes.Black, new RectangleF(2, y - 4, rongNhan - 6, caoThanh + 8), canhPhai);
+                g.DrawString(ten, chu, Brushes.Black, new RectangleF(2, y - 4 * tiLe, rongNhan - 6 * tiLe, caoThanh + 8 * tiLe), canhPhai);
                 float rong = rongToiDa * giaTri / max;
                 g.FillRectangle(i == dongChon ? mauChon : mau, rongNhan, y, Math.Max(rong, 1), caoThanh);
-                g.DrawString(giaTri.ToString(), chu, Brushes.Black, new RectangleF(rongNhan + rong + 4, y - 4, 45, caoThanh + 8), canhGiua);
+                g.DrawString(giaTri.ToString(), chu, Brushes.Black,
+                             new RectangleF(rongNhan + rong + 4 * tiLe, y - 4 * tiLe, 45 * tiLe, caoThanh + 8 * tiLe), canhGiua);
             }
-            g.DrawLine(Pens.Gray, rongNhan, le, rongNhan, pnlBieuDo.ClientSize.Height - le);
+            g.DrawLine(Pens.Gray, rongNhan, le, rongNhan, caoVung - le);
+        }
+
+        // In báo cáo thống kê: bảng số liệu (kèm dòng tổng cộng) và biểu đồ của kiểu thống kê đang chọn
+        void btnInBaoCao_Click(object? sender, EventArgs e)
+        {
+            if (bangThongKe == null || bangThongKe.Rows.Count == 0)
+            {
+                MessageBox.Show("Chưa có số liệu để in.", "Thông báo");
+                return;
+            }
+            DataTable bang = new DataTable("ThongKe");
+            bang.Columns.Add("NHOM", typeof(string));
+            foreach (string cot in new[] { "TONG", "NU", "DANGHOC", "BAOLUU", "THOIHOC", "TOTNGHIEP", "DUGIAYTO", "THIEUGIAYTO" })
+                bang.Columns.Add(cot, typeof(int));
+            bang.Columns.Add("TILE", typeof(decimal));
+            foreach (DataRow r in bangThongKe.Rows)
+            {
+                DataRow d = bang.NewRow();
+                d["NHOM"] = r["NHOM"].ToString();
+                foreach (DataColumn c in bang.Columns)
+                {
+                    if (c.ColumnName == "NHOM") continue;
+                    bool coCot = bangThongKe.Columns.Contains(c.ColumnName) && r[c.ColumnName] != DBNull.Value;
+                    d[c.ColumnName] = coCot ? Convert.ChangeType(r[c.ColumnName], c.DataType) : Convert.ChangeType(0, c.DataType);
+                }
+                bang.Rows.Add(d);
+            }
+
+            // Ảnh biểu đồ 17 x 7 cm ở 200 dpi
+            const int dpi = 200;
+            int rongAnh = (int)(17 / 2.54 * dpi), caoAnh = (int)(7 / 2.54 * dpi);
+            byte[] anh;
+            using (Bitmap bmp = new Bitmap(rongAnh, caoAnh))
+            {
+                bmp.SetResolution(dpi, dpi);
+                using (Graphics g = Graphics.FromImage(bmp))
+                {
+                    g.Clear(Color.White);
+                    veBieuDo(g, rongAnh, caoAnh, dpi / 96f, 170, -1);
+                }
+                using MemoryStream ms = new MemoryStream();
+                bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                anh = ms.ToArray();
+            }
+
+            string[] tenNhom = { "Khoa", "Ngành", "Khóa học", "Xếp loại", "Ngành" };
+            string boLoc = "Khóa: " + cboKhoaHoc.Text + "   -   Ngành: " + cboNganh.Text;
+            frmXemIn.inThongKe(bang, anh, "BÁO CÁO THỐNG KÊ SINH VIÊN THEO " + cboLoai.Text.ToUpper(), boLoc,
+                               tenNhom[cboLoai.SelectedIndex], cboLoai.SelectedIndex == 4);
         }
 
         void btnXuatExcel_Click(object? sender, EventArgs e)

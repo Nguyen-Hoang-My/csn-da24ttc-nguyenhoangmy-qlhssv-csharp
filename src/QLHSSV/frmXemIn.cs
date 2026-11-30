@@ -10,7 +10,8 @@ namespace QLHSSV
     {
         ReportViewer viewer;
 
-        public frmXemIn(string tieuDe, string mauIn, string tenFile, Dictionary<string, DataTable> nguonDuLieu)
+        public frmXemIn(string tieuDe, string mauIn, string tenFile, Dictionary<string, DataTable> nguonDuLieu,
+                        Dictionary<string, string>? thamSo = null)
         {
             InitializeComponent();
             Text = tieuDe;
@@ -32,6 +33,9 @@ namespace QLHSSV
             DateTime homNay = DateTime.Today;
             viewer.LocalReport.SetParameters(new ReportParameter("NgayIn",
                 "Vĩnh Long, ngày " + homNay.Day.ToString("00") + " tháng " + homNay.Month.ToString("00") + " năm " + homNay.Year));
+            if (thamSo != null)
+                foreach (var ts in thamSo)
+                    viewer.LocalReport.SetParameters(new ReportParameter(ts.Key, ts.Value));
 
             Load += (s, e) =>
             {
@@ -89,6 +93,55 @@ namespace QLHSSV
                     ["TongKet"] = dangKyHoc.getTongKetHocKy(maSV)
                 };
                 using frmXemIn f = new frmXemIn("In bảng điểm " + maSV, "BangDiem.rdlc", "BangDiem_" + maSV, nguon);
+                f.ShowDialog();
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show("Lỗi CSDL: " + DangKyHoc.loiSQL(ex), "Lỗi");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Không mở được bản in: " + ex.Message, "Lỗi");
+            }
+        }
+
+        // Báo cáo thống kê số lượng sinh viên (bảng số liệu + biểu đồ), mở từ form Thống kê
+        public static void inThongKe(DataTable bangThongKe, byte[] anhBieuDo, string tieuDe, string boLoc,
+                                     string tenNhom, bool theoGiayTo)
+        {
+            try
+            {
+                DataTable bieuDo = new DataTable("BieuDo");
+                bieuDo.Columns.Add("ANH", typeof(byte[]));
+                bieuDo.Rows.Add(anhBieuDo);
+                var nguon = new Dictionary<string, DataTable> { ["ThongKe"] = bangThongKe, ["BieuDo"] = bieuDo };
+                var thamSo = new Dictionary<string, string>
+                {
+                    ["TieuDe"] = tieuDe, ["BoLoc"] = boLoc, ["TenNhom"] = tenNhom, ["TheoGiayTo"] = theoGiayTo ? "1" : "0"
+                };
+                using frmXemIn f = new frmXemIn("In báo cáo thống kê", "ThongKeSinhVien.rdlc", "BaoCaoThongKe", nguon, thamSo);
+                f.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Không mở được bản in: " + ex.Message, "Lỗi");
+            }
+        }
+
+        // Danh sách sinh viên theo bộ lọc của form hồ sơ, nhóm theo lớp
+        public static void inDanhSach(string maNganh, string maKhoaHoc, string tuKhoa, string boLoc)
+        {
+            try
+            {
+                DataTable ds = new SinhVien().locSinhVien(maNganh, maKhoaHoc, tuKhoa);
+                if (ds.Rows.Count == 0)
+                {
+                    MessageBox.Show("Không có sinh viên nào để in.", "Thông báo");
+                    return;
+                }
+                var nguon = new Dictionary<string, DataTable> { ["DanhSach"] = ds };
+                var thamSo = new Dictionary<string, string> { ["BoLoc"] = boLoc };
+                using frmXemIn f = new frmXemIn("In danh sách sinh viên", "DanhSachSinhVien.rdlc", "DanhSachSinhVien", nguon, thamSo);
                 f.ShowDialog();
             }
             catch (SqlException ex)

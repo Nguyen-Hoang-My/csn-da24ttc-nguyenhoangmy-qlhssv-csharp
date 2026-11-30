@@ -112,6 +112,7 @@
             btnXoa = new Button();
             btnLamMoi = new Button();
             btnInHoSo = new Button();
+            btnInDanhSach = new Button();
             lbTimKiem = new Label();
             txtTimKiem = new TextBox();
             btnTim = new Button();
@@ -892,6 +893,15 @@
             btnInHoSo.TabIndex = 5;
             btnInHoSo.Text = "In hồ sơ";
             btnInHoSo.UseVisualStyleBackColor = true;
+            // 
+            // btnInDanhSach
+            // 
+            btnInDanhSach.Location = new Point(502, 272);
+            btnInDanhSach.Name = "btnInDanhSach";
+            btnInDanhSach.Size = new Size(110, 32);
+            btnInDanhSach.TabIndex = 5;
+            btnInDanhSach.Text = "In danh sách";
+            btnInDanhSach.UseVisualStyleBackColor = true;
             //
             // lbTimKiem
             //
@@ -977,6 +987,7 @@
             Controls.Add(btnXoa);
             Controls.Add(btnLamMoi);
             Controls.Add(btnInHoSo);
+            Controls.Add(btnInDanhSach);
             Controls.Add(lbTimKiem);
             Controls.Add(txtTimKiem);
             Controls.Add(btnTim);
@@ -1093,6 +1104,7 @@
         private Button btnXoa;
         private Button btnLamMoi;
         private Button btnInHoSo;
+        private Button btnInDanhSach;
         private Label lbTimKiem;
         private TextBox txtTimKiem;
         private Button btnTim;

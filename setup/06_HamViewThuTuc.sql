@@ -29,6 +29,7 @@ go
 
 /*------------------ Rang buoc tren cac bang khac ---------------*/
 -- Quy tac QT5, QT6, QT11 trong bao cao (Bang 3.1)
+alter table SINHVIEN  drop constraint if exists CK_SINHVIEN_MASV
 alter table SINHVIEN  drop constraint if exists CK_SINHVIEN_SOCCCD
 alter table SINHVIEN  drop constraint if exists CK_SINHVIEN_GIOITINH
 alter table KHOAHOC   drop constraint if exists CK_KHOAHOC_NAM
@@ -39,6 +40,7 @@ alter table DANGKYHOC drop constraint if exists DF_DANGKYHOC_NGAYDK
 alter table HOCPHAN   drop constraint if exists DF_HOCPHAN_TYLE
 drop index if exists UQ_TAIKHOAN_MASV on TAIKHOAN
 go
+alter table SINHVIEN  add constraint CK_SINHVIEN_MASV     check (len(MASV) = 9 and MASV not like '%[^0-9]%')
 alter table SINHVIEN  add constraint CK_SINHVIEN_SOCCCD   check (len(SOCCCD) = 12 and SOCCCD not like '%[^0-9]%')
 alter table SINHVIEN  add constraint CK_SINHVIEN_GIOITINH check (GIOITINH in (N'Nam', N'Nữ'))
 alter table KHOAHOC   add constraint CK_KHOAHOC_NAM       check (NAMKETTHUC > NAMBATDAU)

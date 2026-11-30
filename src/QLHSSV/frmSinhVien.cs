@@ -25,6 +25,7 @@ namespace QLHSSV
             btnXoa.Click += btnXoa_Click;
             btnLamMoi.Click += btnLamMoi_Click;
             btnInHoSo.Click += (s, e) => frmXemIn.inHoSo(txtMaSV.Text.Trim());
+            btnInDanhSach.Click += btnInDanhSach_Click;
             btnTim.Click += (s, e) => napLuoi();
             txtTimKiem.KeyDown += (s, e) =>
             {
@@ -63,7 +64,7 @@ namespace QLHSSV
             dgvSinhVien.MultiSelect = false;
             dgvSinhVien.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
 
-            txtMaSV.MaxLength = 10; txtHoLot.MaxLength = 50; txtTen.MaxLength = 20;
+            txtMaSV.MaxLength = 9; txtHoLot.MaxLength = 50; txtTen.MaxLength = 20;
             txtSoCCCD.MaxLength = 12; txtDanToc.MaxLength = 30; txtTonGiao.MaxLength = 30;
             txtQuocTich.MaxLength = 30; txtNoiSinh.MaxLength = 100; txtQueQuan.MaxLength = 100;
             txtMaLop.MaxLength = 10; txtSDT.MaxLength = 10; txtEmail.MaxLength = 100;
@@ -92,7 +93,7 @@ namespace QLHSSV
         void cheDoChiXem()
         {
             Text = "Hồ sơ của tôi";
-            foreach (Control c in new Control[] { btnThem, btnSua, btnXoa, btnLamMoi, btnInHoSo, lbTimKiem, txtTimKiem,
+            foreach (Control c in new Control[] { btnThem, btnSua, btnXoa, btnLamMoi, btnInHoSo, btnInDanhSach, lbTimKiem, txtTimKiem,
                                                   btnTim, lbLocNganh, cboLocNganh, lbLocKhoaHoc, cboLocKhoaHoc,
                                                   lblTongSo, dgvSinhVien, btnChonAnh, btnBoAnh })
                 c.Visible = false;
@@ -167,6 +168,16 @@ namespace QLHSSV
             if (dangNapDanhMuc) return;
             string maTinh = cboTinh.SelectedValue as string ?? "";
             cboXa.DataSource = sinhVien.getDanhSachXa(maTinh);
+        }
+
+        // In danh sách sinh viên đang hiện trên lưới (theo bộ lọc ngành, khóa và từ khóa), nhóm theo lớp
+        void btnInDanhSach_Click(object? sender, EventArgs e)
+        {
+            string nganh = cboLocNganh.SelectedValue as string ?? "";
+            string khoa = cboLocKhoaHoc.SelectedValue as string ?? "";
+            string boLoc = "Ngành: " + cboLocNganh.Text + "   -   Khóa: " + cboLocKhoaHoc.Text;
+            if (txtTimKiem.Text.Trim() != "") boLoc += "   -   Từ khóa: " + txtTimKiem.Text.Trim();
+            frmXemIn.inDanhSach(nganh, khoa, txtTimKiem.Text, boLoc);
         }
 
         void napLuoi()
@@ -350,6 +361,8 @@ namespace QLHSSV
         {
             string maSV = txtMaSV.Text.Trim();
             if (maSV == "") return baoLoi(txtMaSV, "Chưa nhập mã sinh viên.");
+            if (!Regex.IsMatch(maSV, @"^\d{9}$"))
+                return baoLoi(txtMaSV, "Mã sinh viên phải gồm đúng 9 chữ số, ví dụ 110124242.");
             if (txtHoLot.Text.Trim() == "") return baoLoi(txtHoLot, "Chưa nhập họ lót.");
             if (txtTen.Text.Trim() == "") return baoLoi(txtTen, "Chưa nhập tên.");
 

@@ -52,7 +52,7 @@ namespace QLHSSV
                           " GROUP BY v.MAKHOAHOC, v.TENKHOAHOC, v.NAMBATDAU ORDER BY v.NAMBATDAU DESC";
                     break;
                 case 3:
-                    sql = "SELECT m.TEN AS MANHOM, m.TEN AS NHOM, COUNT(v.MASV) AS TONG, " +
+                    sql = "SELECT m.TEN AS MANHOM, m.TEN AS NHOM, COUNT(v.MASV) AS TONG, " + CotTinhTrang +
                           "CAST(ROUND(COUNT(v.MASV) * 100.0 / NULLIF(SUM(COUNT(v.MASV)) OVER (), 0), 2) AS decimal(5,2)) AS TILE " +
                           "FROM (VALUES (1, N'Xuất sắc'), (2, N'Giỏi'), (3, N'Khá'), (4, N'Trung bình'), " +
                           "(5, N'Yếu'), (6, N'Kém'), (7, N'Chưa xếp loại')) m(THUTU, TEN) " +
