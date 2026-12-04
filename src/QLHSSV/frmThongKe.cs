@@ -3,6 +3,9 @@ using Microsoft.Data.SqlClient;
 
 namespace QLHSSV
 {
+    // Một form, hai cửa sổ theo hai menu:
+    //   Tra cứu > Số liệu thống kê      : chỉ xem bảng số liệu, biểu đồ, danh sách từng nhóm
+    //   In ấn – Báo cáo > Báo cáo thống kê: thêm nút In báo cáo (RDLC) và Xuất Excel
     public partial class frmThongKe : Form
     {
         ThongKe thongKe;
@@ -20,10 +23,15 @@ namespace QLHSSV
             ["DTBTLHE4"] = "ĐTB TL (4)", ["XEPLOAI"] = "Xếp loại", ["SOGIAYTOTHIEU"] = "Giấy tờ thiếu"
         };
 
-        public frmThongKe()
+        public frmThongKe() : this(false) { }
+
+        public frmThongKe(bool cheDoBaoCao)
         {
             InitializeComponent();
             thongKe = new ThongKe();
+            Text = cheDoBaoCao ? "Báo cáo thống kê sinh viên" : "Số liệu thống kê sinh viên";
+            btnInBaoCao.Visible = cheDoBaoCao;
+            btnXuatExcel.Visible = cheDoBaoCao;
 
             Load += frmThongKe_Load;
             cboLoai.SelectedIndexChanged += (s, e) => napThongKe();

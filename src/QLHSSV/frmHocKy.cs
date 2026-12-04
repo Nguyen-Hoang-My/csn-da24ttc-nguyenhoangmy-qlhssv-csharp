@@ -34,9 +34,9 @@ namespace QLHSSV
             dgvHocKy.MultiSelect = false;
             dgvHocKy.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
 
-            txtMaHocKy.MaxLength = 10;
+            RangBuoc.chiNhapMa(txtMaHocKy, 10);
             txtTenHocKy.MaxLength = 50;
-            txtNamHoc.MaxLength = 9;
+            RangBuoc.chiNhapNamHoc(txtNamHoc);
 
             napLuoi(hocKy.getAllHocKy());
             lamMoi();

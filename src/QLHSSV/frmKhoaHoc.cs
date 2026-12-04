@@ -31,10 +31,10 @@ namespace QLHSSV
             dgvKhoaHoc.MultiSelect = false;
             dgvKhoaHoc.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
 
-            txtMaKhoaHoc.MaxLength = 10;
+            RangBuoc.chiNhapMa(txtMaKhoaHoc, 10);
             txtTenKhoaHoc.MaxLength = 50;
-            txtNamBatDau.MaxLength = 4;
-            txtNamKetThuc.MaxLength = 4;
+            RangBuoc.chiNhapSo(txtNamBatDau, 4, "Năm chỉ gồm 4 chữ số, ví dụ 2024.");
+            RangBuoc.chiNhapSo(txtNamKetThuc, 4, "Năm chỉ gồm 4 chữ số, ví dụ 2028.");
 
             napLuoi(khoaHoc.getAllKhoaHoc());
             lamMoi();

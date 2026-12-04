@@ -38,8 +38,8 @@ namespace QLHSSV
             dgvTaiKhoan.MultiSelect = false;
             dgvTaiKhoan.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
 
-            txtTenDangNhap.MaxLength = 50;
-            txtHoTen.MaxLength = 100;
+            RangBuoc.khongKhoangTrang(txtTenDangNhap, 50, "Tên đăng nhập không có khoảng trắng.");
+            RangBuoc.chiNhapHoTen(txtHoTen, 100);
             txtMatKhau.UseSystemPasswordChar = true;
 
             dangNapDanhMuc = true;

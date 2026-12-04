@@ -43,15 +43,15 @@
             lbNgayCap = new Label();
             dtpNgayCap = new DateTimePicker();
             lbDanToc = new Label();
-            txtDanToc = new TextBox();
+            cboDanToc = new ComboBox();
             lbTonGiao = new Label();
-            txtTonGiao = new TextBox();
+            cboTonGiao = new ComboBox();
             lbQuocTich = new Label();
-            txtQuocTich = new TextBox();
+            cboQuocTich = new ComboBox();
             lbNoiSinh = new Label();
-            txtNoiSinh = new TextBox();
+            cboNoiSinh = new ComboBox();
             lbQueQuan = new Label();
-            txtQueQuan = new TextBox();
+            cboQueQuan = new ComboBox();
             lbNganh = new Label();
             cboNganh = new ComboBox();
             lbKhoaHoc = new Label();
@@ -89,11 +89,11 @@
             lbPhuongThuc = new Label();
             cboPhuongThuc = new ComboBox();
             lbToHop = new Label();
-            txtToHop = new TextBox();
+            cboToHop = new ComboBox();
             lbDiemXT = new Label();
             txtDiemXT = new TextBox();
             lbDoiTuong = new Label();
-            txtDoiTuong = new TextBox();
+            cboDoiTuong = new ComboBox();
             lbKhuVuc = new Label();
             cboKhuVuc = new ComboBox();
             picAnhThe = new PictureBox();
@@ -111,8 +111,6 @@
             btnSua = new Button();
             btnXoa = new Button();
             btnLamMoi = new Button();
-            btnInHoSo = new Button();
-            btnInDanhSach = new Button();
             lbTimKiem = new Label();
             txtTimKiem = new TextBox();
             btnTim = new Button();
@@ -251,12 +249,12 @@
             lbDanToc.TabIndex = 14;
             lbDanToc.Text = "Dân tộc (*)";
             //
-            // txtDanToc
+            // cboDanToc
             //
-            txtDanToc.Location = new Point(445, 50);
-            txtDanToc.Name = "txtDanToc";
-            txtDanToc.Size = new Size(200, 23);
-            txtDanToc.TabIndex = 15;
+            cboDanToc.Location = new Point(445, 50);
+            cboDanToc.Name = "cboDanToc";
+            cboDanToc.Size = new Size(200, 23);
+            cboDanToc.TabIndex = 15;
             //
             // lbTonGiao
             //
@@ -266,12 +264,12 @@
             lbTonGiao.TabIndex = 16;
             lbTonGiao.Text = "Tôn giáo";
             //
-            // txtTonGiao
+            // cboTonGiao
             //
-            txtTonGiao.Location = new Point(445, 85);
-            txtTonGiao.Name = "txtTonGiao";
-            txtTonGiao.Size = new Size(200, 23);
-            txtTonGiao.TabIndex = 17;
+            cboTonGiao.Location = new Point(445, 85);
+            cboTonGiao.Name = "cboTonGiao";
+            cboTonGiao.Size = new Size(200, 23);
+            cboTonGiao.TabIndex = 17;
             //
             // lbQuocTich
             //
@@ -281,12 +279,12 @@
             lbQuocTich.TabIndex = 18;
             lbQuocTich.Text = "Quốc tịch (*)";
             //
-            // txtQuocTich
+            // cboQuocTich
             //
-            txtQuocTich.Location = new Point(445, 120);
-            txtQuocTich.Name = "txtQuocTich";
-            txtQuocTich.Size = new Size(200, 23);
-            txtQuocTich.TabIndex = 19;
+            cboQuocTich.Location = new Point(445, 120);
+            cboQuocTich.Name = "cboQuocTich";
+            cboQuocTich.Size = new Size(200, 23);
+            cboQuocTich.TabIndex = 19;
             //
             // lbNoiSinh
             //
@@ -296,12 +294,12 @@
             lbNoiSinh.TabIndex = 20;
             lbNoiSinh.Text = "Nơi sinh";
             //
-            // txtNoiSinh
+            // cboNoiSinh
             //
-            txtNoiSinh.Location = new Point(445, 155);
-            txtNoiSinh.Name = "txtNoiSinh";
-            txtNoiSinh.Size = new Size(200, 23);
-            txtNoiSinh.TabIndex = 21;
+            cboNoiSinh.Location = new Point(445, 155);
+            cboNoiSinh.Name = "cboNoiSinh";
+            cboNoiSinh.Size = new Size(200, 23);
+            cboNoiSinh.TabIndex = 21;
             //
             // lbQueQuan
             //
@@ -311,12 +309,12 @@
             lbQueQuan.TabIndex = 22;
             lbQueQuan.Text = "Quê quán";
             //
-            // txtQueQuan
+            // cboQueQuan
             //
-            txtQueQuan.Location = new Point(445, 190);
-            txtQueQuan.Name = "txtQueQuan";
-            txtQueQuan.Size = new Size(200, 23);
-            txtQueQuan.TabIndex = 23;
+            cboQueQuan.Location = new Point(445, 190);
+            cboQueQuan.Name = "cboQueQuan";
+            cboQueQuan.Size = new Size(200, 23);
+            cboQueQuan.TabIndex = 23;
             //
             // lbNganh
             //
@@ -605,12 +603,12 @@
             lbToHop.TabIndex = 10;
             lbToHop.Text = "Tổ hợp XT";
             //
-            // txtToHop
+            // cboToHop
             //
-            txtToHop.Location = new Point(445, 50);
-            txtToHop.Name = "txtToHop";
-            txtToHop.Size = new Size(200, 23);
-            txtToHop.TabIndex = 11;
+            cboToHop.Location = new Point(445, 50);
+            cboToHop.Name = "cboToHop";
+            cboToHop.Size = new Size(200, 23);
+            cboToHop.TabIndex = 11;
             //
             // lbDiemXT
             //
@@ -635,12 +633,12 @@
             lbDoiTuong.TabIndex = 14;
             lbDoiTuong.Text = "Đối tượng ƯT";
             //
-            // txtDoiTuong
+            // cboDoiTuong
             //
-            txtDoiTuong.Location = new Point(770, 15);
-            txtDoiTuong.Name = "txtDoiTuong";
-            txtDoiTuong.Size = new Size(200, 23);
-            txtDoiTuong.TabIndex = 15;
+            cboDoiTuong.Location = new Point(770, 15);
+            cboDoiTuong.Name = "cboDoiTuong";
+            cboDoiTuong.Size = new Size(200, 23);
+            cboDoiTuong.TabIndex = 15;
             //
             // lbKhuVuc
             //
@@ -729,15 +727,15 @@
             tabThongTin.Controls.Add(lbNgayCap);
             tabThongTin.Controls.Add(dtpNgayCap);
             tabThongTin.Controls.Add(lbDanToc);
-            tabThongTin.Controls.Add(txtDanToc);
+            tabThongTin.Controls.Add(cboDanToc);
             tabThongTin.Controls.Add(lbTonGiao);
-            tabThongTin.Controls.Add(txtTonGiao);
+            tabThongTin.Controls.Add(cboTonGiao);
             tabThongTin.Controls.Add(lbQuocTich);
-            tabThongTin.Controls.Add(txtQuocTich);
+            tabThongTin.Controls.Add(cboQuocTich);
             tabThongTin.Controls.Add(lbNoiSinh);
-            tabThongTin.Controls.Add(txtNoiSinh);
+            tabThongTin.Controls.Add(cboNoiSinh);
             tabThongTin.Controls.Add(lbQueQuan);
-            tabThongTin.Controls.Add(txtQueQuan);
+            tabThongTin.Controls.Add(cboQueQuan);
             tabThongTin.Controls.Add(picAnhThe);
             tabThongTin.Controls.Add(btnChonAnh);
             tabThongTin.Controls.Add(btnBoAnh);
@@ -808,11 +806,11 @@
             tabTuyenSinh.Controls.Add(lbPhuongThuc);
             tabTuyenSinh.Controls.Add(cboPhuongThuc);
             tabTuyenSinh.Controls.Add(lbToHop);
-            tabTuyenSinh.Controls.Add(txtToHop);
+            tabTuyenSinh.Controls.Add(cboToHop);
             tabTuyenSinh.Controls.Add(lbDiemXT);
             tabTuyenSinh.Controls.Add(txtDiemXT);
             tabTuyenSinh.Controls.Add(lbDoiTuong);
-            tabTuyenSinh.Controls.Add(txtDoiTuong);
+            tabTuyenSinh.Controls.Add(cboDoiTuong);
             tabTuyenSinh.Controls.Add(lbKhuVuc);
             tabTuyenSinh.Controls.Add(cboKhuVuc);
             tabTuyenSinh.Location = new Point(4, 24);
@@ -884,24 +882,6 @@
             btnLamMoi.TabIndex = 4;
             btnLamMoi.Text = "Làm mới";
             btnLamMoi.UseVisualStyleBackColor = true;
-            //
-            // btnInHoSo
-            //
-            btnInHoSo.Location = new Point(404, 272);
-            btnInHoSo.Name = "btnInHoSo";
-            btnInHoSo.Size = new Size(90, 32);
-            btnInHoSo.TabIndex = 5;
-            btnInHoSo.Text = "In hồ sơ";
-            btnInHoSo.UseVisualStyleBackColor = true;
-            // 
-            // btnInDanhSach
-            // 
-            btnInDanhSach.Location = new Point(502, 272);
-            btnInDanhSach.Name = "btnInDanhSach";
-            btnInDanhSach.Size = new Size(110, 32);
-            btnInDanhSach.TabIndex = 5;
-            btnInDanhSach.Text = "In danh sách";
-            btnInDanhSach.UseVisualStyleBackColor = true;
             //
             // lbTimKiem
             //
@@ -986,8 +966,6 @@
             Controls.Add(btnSua);
             Controls.Add(btnXoa);
             Controls.Add(btnLamMoi);
-            Controls.Add(btnInHoSo);
-            Controls.Add(btnInDanhSach);
             Controls.Add(lbTimKiem);
             Controls.Add(txtTimKiem);
             Controls.Add(btnTim);
@@ -1035,15 +1013,15 @@
         private Label lbNgayCap;
         private DateTimePicker dtpNgayCap;
         private Label lbDanToc;
-        private TextBox txtDanToc;
+        private ComboBox cboDanToc;
         private Label lbTonGiao;
-        private TextBox txtTonGiao;
+        private ComboBox cboTonGiao;
         private Label lbQuocTich;
-        private TextBox txtQuocTich;
+        private ComboBox cboQuocTich;
         private Label lbNoiSinh;
-        private TextBox txtNoiSinh;
+        private ComboBox cboNoiSinh;
         private Label lbQueQuan;
-        private TextBox txtQueQuan;
+        private ComboBox cboQueQuan;
         private Label lbNganh;
         private ComboBox cboNganh;
         private Label lbKhoaHoc;
@@ -1081,11 +1059,11 @@
         private Label lbPhuongThuc;
         private ComboBox cboPhuongThuc;
         private Label lbToHop;
-        private TextBox txtToHop;
+        private ComboBox cboToHop;
         private Label lbDiemXT;
         private TextBox txtDiemXT;
         private Label lbDoiTuong;
-        private TextBox txtDoiTuong;
+        private ComboBox cboDoiTuong;
         private Label lbKhuVuc;
         private ComboBox cboKhuVuc;
         private PictureBox picAnhThe;
@@ -1103,8 +1081,6 @@
         private Button btnSua;
         private Button btnXoa;
         private Button btnLamMoi;
-        private Button btnInHoSo;
-        private Button btnInDanhSach;
         private Label lbTimKiem;
         private TextBox txtTimKiem;
         private Button btnTim;

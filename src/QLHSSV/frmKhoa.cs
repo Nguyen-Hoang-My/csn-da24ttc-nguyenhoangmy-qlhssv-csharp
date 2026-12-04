@@ -33,15 +33,15 @@ namespace QLHSSV
             dgvKhoa.MultiSelect = false;
             dgvKhoa.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
 
-            txtMaKhoa.MaxLength = 10;
+            RangBuoc.chiNhapMa(txtMaKhoa, 10);
             txtTenKhoa.MaxLength = 100;
             txtTenTiengAnh.MaxLength = 100;
-            txtTenVietTat.MaxLength = 10;
+            RangBuoc.chiNhapMa(txtTenVietTat, 10);
             txtTruongDonVi.MaxLength = 100;
-            txtSDT.MaxLength = 15;
-            txtSoNoiBo.MaxLength = 5;
-            txtEmail.MaxLength = 100;
-            txtWebsite.MaxLength = 100;
+            RangBuoc.chiNhapSo(txtSDT, 11, "Điện thoại chỉ gồm chữ số, ví dụ 02943855246.");
+            RangBuoc.chiNhapSo(txtSoNoiBo, 5, "Số nội bộ chỉ gồm chữ số (tối đa 5 số).");
+            RangBuoc.khongKhoangTrang(txtEmail, 100, "Email không có khoảng trắng.");
+            RangBuoc.khongKhoangTrang(txtWebsite, 100, "Website không có khoảng trắng.");
             txtDiaChi.MaxLength = 200;
             txtMoTa.MaxLength = 1000;
 
@@ -109,6 +109,12 @@ namespace QLHSSV
             {
                 MessageBox.Show("Chưa chọn loại đơn vị.", "Thiếu thông tin");
                 cboLoaiDonVi.Focus();
+                return false;
+            }
+            if (!RangBuoc.emailHopLe(txtEmail.Text))
+            {
+                MessageBox.Show("Email không đúng dạng, ví dụ ten@tvu.edu.vn.", "Dữ liệu không hợp lệ");
+                txtEmail.Focus();
                 return false;
             }
             return true;

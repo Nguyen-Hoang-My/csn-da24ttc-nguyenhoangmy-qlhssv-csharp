@@ -36,9 +36,9 @@ namespace QLHSSV
             dgvNganh.MultiSelect = false;
             dgvNganh.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
 
-            txtMaNganh.MaxLength = 10;
+            RangBuoc.chiNhapSo(txtMaNganh, 7, "Mã ngành là mã 7 chữ số của Bộ GD&ĐT, ví dụ 7480201.");
             txtTenNganh.MaxLength = 100;
-            txtThoiGian.MaxLength = 4;
+            RangBuoc.chiNhapSoThapPhan(txtThoiGian, 3, "Số năm đào tạo chỉ gồm chữ số và dấu chấm, ví dụ 4 hoặc 4.5.");
             txtMoTa.MaxLength = 1000;
 
             napLuoi(nganh.getAllNganh());

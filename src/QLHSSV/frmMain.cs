@@ -1,11 +1,13 @@
 ﻿namespace QLHSSV
 {
-    // FORM CHÍNH: menu mở các chức năng, phân quyền theo vai trò
+    // FORM CHÍNH: menu chia theo hành động, phân quyền theo vai trò
+    //   Quản trị: Hệ thống, Cơ cấu tổ chức, Đào tạo (danh mục ít khi thay đổi, ảnh hưởng tới giáo vụ và sinh viên)
+    //   Giáo vụ : Hệ thống, Nhập liệu, Đăng ký, Tra cứu, In ấn – Báo cáo
+    //   Sinh viên: Hệ thống, Tra cứu (chỉ xem dữ liệu của mình)
     public partial class frmMain : Form
     {
         string tenDangNhap, hoTen, vaiTro;
 
-        
         public bool DangXuat { get; private set; } = false;
 
         public frmMain(string tenDangNhap, string hoTen, string vaiTro)
@@ -19,22 +21,34 @@
             PhienDangNhap.VaiTro = vaiTro;
 
             Load += frmMain_Load;
+            // Hệ thống
+            mnuTaiKhoan.Click += (s, e) => moForm("TaiKhoan", () => new frmTaiKhoan());
+            mnuDoiMatKhau.Click += (s, e) => { using frmDoiMatKhau f = new frmDoiMatKhau(); f.ShowDialog(this); };
             mnuDangXuat.Click += mnuDangXuat_Click;
             mnuThoat.Click += (s, e) => Close();
-            mnuTaiKhoan.Click += (s, e) => moForm<frmTaiKhoan>();
-            mnuDoiMatKhau.Click += (s, e) => { using frmDoiMatKhau f = new frmDoiMatKhau(); f.ShowDialog(this); };
-            mnuKhoa.Click += (s, e) => moForm<frmKhoa>();
-            mnuBoMon.Click += (s, e) => moForm<frmBoMon>();
-            mnuNganh.Click += (s, e) => moForm<frmNganh>();
-            mnuKhoaHoc.Click += (s, e) => moForm<frmKhoaHoc>();
-            mnuHocPhan.Click += (s, e) => moForm<frmHocPhan>();
-            mnuChuongTrinh.Click += (s, e) => moForm<frmChuongTrinhHoc>();
-            mnuHocKy.Click += (s, e) => moForm<frmHocKy>();
-            mnuHoSoSV.Click += mnuHoSoSV_Click;
-            mnuDangKyHoc.Click += (s, e) => moForm<frmDangKyHoc>();
-            mnuNhapDiem.Click += (s, e) => moForm<frmNhapDiem>();
-            mnuBangDiem.Click += mnuBangDiem_Click;
-            mnuThongKe.Click += (s, e) => moForm<frmThongKe>();
+            // Cơ cấu tổ chức, Đào tạo (quản trị)
+            mnuKhoa.Click += (s, e) => moForm("Khoa", () => new frmKhoa());
+            mnuBoMon.Click += (s, e) => moForm("BoMon", () => new frmBoMon());
+            mnuNganh.Click += (s, e) => moForm("Nganh", () => new frmNganh());
+            mnuKhoaHoc.Click += (s, e) => moForm("KhoaHoc", () => new frmKhoaHoc());
+            mnuHocPhan.Click += (s, e) => moForm("HocPhan", () => new frmHocPhan());
+            mnuChuongTrinh.Click += (s, e) => moForm("ChuongTrinh", () => new frmChuongTrinhHoc());
+            mnuHocKy.Click += (s, e) => moForm("HocKy", () => new frmHocKy());
+            // Nhập liệu
+            mnuHoSoSV.Click += (s, e) => moForm("HoSoSV", () => new frmSinhVien());
+            mnuNhapDiem.Click += (s, e) => moForm("NhapDiem", () => new frmNhapDiem());
+            // Đăng ký
+            mnuDangKyHoc.Click += (s, e) => moForm("DangKyHoc", () => new frmDangKyHoc());
+            // Tra cứu
+            mnuBangDiem.Click += (s, e) => moForm("BangDiem", () => new frmBangDiem());
+            mnuSoLieuThongKe.Click += (s, e) => moForm("SoLieuThongKe", () => new frmThongKe(false));
+            mnuHoSoCuaToi.Click += (s, e) => moFormCuaToi("HoSoCuaToi", maSV => new frmHoSoCuaToi(maSV));
+            mnuKetQuaCuaToi.Click += (s, e) => moFormCuaToi("KetQuaCuaToi", maSV => new frmBangDiem(maSV));
+            // In ấn – Báo cáo
+            mnuInHoSo.Click += (s, e) => moForm("InHoSo", () => new frmChonSinhVien(frmChonSinhVien.InHoSo));
+            mnuInBangDiem.Click += (s, e) => moForm("InBangDiem", () => new frmChonSinhVien(frmChonSinhVien.InBangDiem));
+            mnuInDanhSach.Click += (s, e) => moForm("InDanhSach", () => new frmChonSinhVien(frmChonSinhVien.InDanhSach));
+            mnuBaoCaoThongKe.Click += (s, e) => moForm("BaoCaoThongKe", () => new frmThongKe(true));
         }
 
         void frmMain_Load(object? sender, EventArgs e)
@@ -43,7 +57,6 @@
             phanQuyen();
         }
 
-        
         string tenVaiTro(string ma)
         {
             switch (ma)
@@ -55,77 +68,52 @@
             }
         }
 
-        
         void phanQuyen()
         {
-            mnuDanhMuc.Visible = vaiTro == "ADMIN";
-            mnuTaiKhoan.Visible = vaiTro == "ADMIN";
-            mnuSinhVien.Visible = vaiTro == "GIAOVU" || vaiTro == "SINHVIEN";
-            if (vaiTro == "SINHVIEN")
-            {
-                mnuHoSoSV.Text = "Hồ sơ của tôi";
-                mnuDangKyHoc.Visible = false;
-                mnuNhapDiem.Visible = false;
-                mnuThongKe.Visible = false;
-                mnuBangDiem.Text = "Đăng ký học và bảng điểm của tôi";
-            }
+            bool quanTri = vaiTro == "ADMIN", giaoVu = vaiTro == "GIAOVU", sinhVien = vaiTro == "SINHVIEN";
+
+            mnuTaiKhoan.Visible = quanTri;
+            mnuCoCau.Visible = quanTri;
+            mnuDaoTao.Visible = quanTri;
+
+            mnuNhapLieu.Visible = giaoVu;
+            mnuDangKy.Visible = giaoVu;
+            mnuInAn.Visible = giaoVu;
+
+            mnuTraCuu.Visible = giaoVu || sinhVien;
+            mnuBangDiem.Visible = giaoVu;
+            mnuSoLieuThongKe.Visible = giaoVu;
+            mnuHoSoCuaToi.Visible = sinhVien;
+            mnuKetQuaCuaToi.Visible = sinhVien;
         }
 
-        
-        void moForm<T>() where T : Form, new()
+        // Mở một form chức năng; mỗi chức năng (khóa) chỉ mở một cửa sổ, chọn lại thì đưa cửa sổ đó lên trước
+        void moForm(string khoa, Func<Form> taoForm)
         {
             foreach (Form f in Application.OpenForms)
             {
-                if (f is T)
+                if (f.Tag as string == khoa)
                 {
                     if (f.WindowState == FormWindowState.Minimized) f.WindowState = FormWindowState.Normal;
                     f.Activate();
                     return;
                 }
             }
-            T formMoi = new T();
-            formMoi.Show(this);    
+            Form formMoi = taoForm();
+            formMoi.Tag = khoa;
+            formMoi.Show(this);
         }
 
-       
-        void mnuHoSoSV_Click(object? sender, EventArgs e)
+        // Sinh viên chỉ mở được dữ liệu của chính mình (mã SV gắn với tài khoản)
+        void moFormCuaToi(string khoa, Func<string, Form> taoForm)
         {
-            if (vaiTro != "SINHVIEN")
-            {
-                moForm<frmSinhVien>();
-                return;
-            }
-            foreach (Form f in Application.OpenForms)
-            {
-                if (f is frmSinhVien) { f.Activate(); return; }
-            }
             string maSV = new TaiKhoan().layMaSV(tenDangNhap);
             if (maSV == "")
             {
                 MessageBox.Show("Tài khoản này chưa được gắn với hồ sơ sinh viên nào.", "Thông báo");
                 return;
             }
-            new frmSinhVien(maSV).Show(this);
-        }
-
-        void mnuBangDiem_Click(object? sender, EventArgs e)
-        {
-            if (vaiTro != "SINHVIEN")
-            {
-                moForm<frmBangDiem>();
-                return;
-            }
-            foreach (Form f in Application.OpenForms)
-            {
-                if (f is frmBangDiem) { f.Activate(); return; }
-            }
-            string maSV = new TaiKhoan().layMaSV(tenDangNhap);
-            if (maSV == "")
-            {
-                MessageBox.Show("Tài khoản này chưa được gắn với hồ sơ sinh viên nào.", "Thông báo");
-                return;
-            }
-            new frmBangDiem(maSV).Show(this);
+            moForm(khoa, () => taoForm(maSV));
         }
 
         void mnuDangXuat_Click(object? sender, EventArgs e)

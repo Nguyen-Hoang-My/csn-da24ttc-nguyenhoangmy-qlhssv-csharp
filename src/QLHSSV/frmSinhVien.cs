@@ -5,13 +5,13 @@ using Microsoft.Data.SqlClient;
 
 namespace QLHSSV
 {
-    // LỚP GIAO DIỆN cho hồ sơ sinh viên
+    // LỚP GIAO DIỆN quản lý hồ sơ sinh viên (giáo vụ): thêm, sửa, xóa, tìm hồ sơ.
+    // Sinh viên xem hồ sơ của mình ở form riêng frmHoSoCuaToi (chỉ xem).
     public partial class frmSinhVien : Form
     {
         SinhVien sinhVien;
         string anhThe = "";           
         bool dangNapDanhMuc = false;   
-        string maSVChiXem = "";        
 
         public frmSinhVien()
         {
@@ -24,8 +24,6 @@ namespace QLHSSV
             btnSua.Click += btnSua_Click;
             btnXoa.Click += btnXoa_Click;
             btnLamMoi.Click += btnLamMoi_Click;
-            btnInHoSo.Click += (s, e) => frmXemIn.inHoSo(txtMaSV.Text.Trim());
-            btnInDanhSach.Click += btnInDanhSach_Click;
             btnTim.Click += (s, e) => napLuoi();
             txtTimKiem.KeyDown += (s, e) =>
             {
@@ -34,15 +32,11 @@ namespace QLHSSV
             cboLocNganh.SelectedIndexChanged += (s, e) => napLuoi();
             cboLocKhoaHoc.SelectedIndexChanged += (s, e) => napLuoi();
             cboTinh.SelectedIndexChanged += (s, e) => napXa();
+            cboQuocTich.SelectedIndexChanged += (s, e) => capNhatDanToc();
             btnChonAnh.Click += btnChonAnh_Click;
             btnBoAnh.Click += (s, e) => { anhThe = ""; hienAnh(); };
 
             clbGiayTo.ItemCheck += (s, e) => BeginInvoke(new Action(capNhatGiayToThieu));
-        }
-
-        public frmSinhVien(string maSVChiXem) : this()
-        {
-            this.maSVChiXem = maSVChiXem;
         }
 
         void frmSinhVien_Load(object? sender, EventArgs e)
@@ -53,34 +47,38 @@ namespace QLHSSV
             cboHeDaoTao.Items.AddRange(new object[] { "Chính quy", "Vừa làm vừa học", "Liên thông", "Văn bằng 2" });
             cboTinhTrang.DropDownStyle = ComboBoxStyle.DropDownList;
             cboTinhTrang.Items.AddRange(new object[] { "Đang học", "Bảo lưu", "Thôi học", "Đã tốt nghiệp" });
-            cboKhuVuc.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboKhuVuc.Items.AddRange(new object[] { "", "KV1", "KV2-NT", "KV2", "KV3" });
-
-            cboPhuongThuc.Items.AddRange(new object[] { "Điểm thi tốt nghiệp THPT", "Học bạ THPT",
-                                                        "Đánh giá năng lực", "Xét tuyển thẳng" });
+            RangBuoc.ganDanhSach(cboKhuVuc, RangBuoc.KhuVucUuTien, true);
+            RangBuoc.ganDanhSach(cboPhuongThuc, RangBuoc.PhuongThucXetTuyen, true);
+            RangBuoc.ganDanhSach(cboDanToc, RangBuoc.DanToc, false);
+            RangBuoc.ganDanhSach(cboTonGiao, RangBuoc.TonGiao, true);
+            RangBuoc.ganDanhSach(cboQuocTich, RangBuoc.QuocTich, false);
+            RangBuoc.ganDanhSach(cboNoiSinh, RangBuoc.TinhThanh, true);
+            RangBuoc.ganDanhSach(cboQueQuan, RangBuoc.TinhThanh, true);
+            RangBuoc.ganDanhSach(cboToHop, RangBuoc.ToHopXetTuyen, true);
+            RangBuoc.ganDanhSach(cboDoiTuong, RangBuoc.DoiTuongUuTien, true);
 
             dgvSinhVien.ReadOnly = true;
             dgvSinhVien.AllowUserToAddRows = false;
             dgvSinhVien.MultiSelect = false;
             dgvSinhVien.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
 
-            txtMaSV.MaxLength = 9; txtHoLot.MaxLength = 50; txtTen.MaxLength = 20;
-            txtSoCCCD.MaxLength = 12; txtDanToc.MaxLength = 30; txtTonGiao.MaxLength = 30;
-            txtQuocTich.MaxLength = 30; txtNoiSinh.MaxLength = 100; txtQueQuan.MaxLength = 100;
-            txtMaLop.MaxLength = 10; txtSDT.MaxLength = 10; txtEmail.MaxLength = 100;
-            txtEmailPhu.MaxLength = 100; txtSoNha.MaxLength = 50; txtTenDuong.MaxLength = 100;
-            txtHoTenCha.MaxLength = 100; txtHoTenMe.MaxLength = 100; txtTruongTHPT.MaxLength = 100;
-            txtNamTN.MaxLength = 4; cboPhuongThuc.MaxLength = 50; txtToHop.MaxLength = 5;
-            txtDiemXT.MaxLength = 6; txtDoiTuong.MaxLength = 5;
+            RangBuoc.chiNhapSo(txtMaSV, 9, "Mã sinh viên chỉ gồm chữ số (đúng 9 số), ví dụ 110124242.");
+            RangBuoc.chiNhapHoTen(txtHoLot, 50);
+            RangBuoc.chiNhapHoTen(txtTen, 20);
+            RangBuoc.chiNhapSo(txtSoCCCD, 12, "Số CCCD chỉ được nhập chữ số và phải đủ 12 số.");
+            RangBuoc.chiNhapMa(txtMaLop, 10);
+            RangBuoc.chiNhapSo(txtSDT, 10, "Số điện thoại chỉ gồm chữ số (10 số, bắt đầu bằng 0).");
+            RangBuoc.khongKhoangTrang(txtEmail, 100, "Email không có khoảng trắng, ví dụ ten@gmail.com.");
+            RangBuoc.khongKhoangTrang(txtEmailPhu, 100, "Email không có khoảng trắng, ví dụ ten@gmail.com.");
+            txtSoNha.MaxLength = 50; txtTenDuong.MaxLength = 100; txtTruongTHPT.MaxLength = 100;
+            RangBuoc.chiNhapHoTen(txtHoTenCha, 100);
+            RangBuoc.chiNhapHoTen(txtHoTenMe, 100);
+            RangBuoc.chiNhapSo(txtNamTN, 4, "Năm tốt nghiệp chỉ gồm 4 chữ số, ví dụ 2024.");
+            RangBuoc.chiNhapSoThapPhan(txtDiemXT, 5, "Điểm xét tuyển chỉ gồm chữ số và dấu chấm, ví dụ 24.5.");
 
             try
             {
                 napDanhMuc();
-                if (maSVChiXem != "")
-                {
-                    cheDoChiXem();
-                    return;
-                }
                 napLuoi();
                 lamMoi();
             }
@@ -88,33 +86,6 @@ namespace QLHSSV
             {
                 MessageBox.Show("Lỗi CSDL: " + ex.Message, "Lỗi");
             }
-        }
-
-        void cheDoChiXem()
-        {
-            Text = "Hồ sơ của tôi";
-            foreach (Control c in new Control[] { btnThem, btnSua, btnXoa, btnLamMoi, btnInHoSo, btnInDanhSach, lbTimKiem, txtTimKiem,
-                                                  btnTim, lbLocNganh, cboLocNganh, lbLocKhoaHoc, cboLocKhoaHoc,
-                                                  lblTongSo, dgvSinhVien, btnChonAnh, btnBoAnh })
-                c.Visible = false;
-
-            foreach (TabPage trang in tabHoSo.TabPages)
-            {
-                foreach (Control c in trang.Controls)
-                {
-                    if (c is TextBox o) o.ReadOnly = true;
-                    else if (c is ComboBox || c is DateTimePicker || c is CheckedListBox) c.Enabled = false;
-                }
-            }
-            ClientSize = new Size(1000, 275);    
-
-            DataRow? sv = sinhVien.getSinhVien(maSVChiXem);
-            if (sv == null)
-            {
-                MessageBox.Show("Không tìm thấy hồ sơ của sinh viên " + maSVChiXem + ".", "Thông báo");
-                return;
-            }
-            hienSinhVien(sv);
         }
 
         void napDanhMuc()
@@ -163,21 +134,21 @@ namespace QLHSSV
             return bang;
         }
 
+        // Quốc tịch Việt Nam: chọn 1 trong 54 dân tộc. Quốc tịch khác: dân tộc là "Người nước ngoài".
+        void capNhatDanToc()
+        {
+            bool vietNam = cboQuocTich.Text == "Việt Nam";
+            string dangChon = cboDanToc.Text;
+            RangBuoc.ganDanhSach(cboDanToc, vietNam ? RangBuoc.DanToc : RangBuoc.DanTocNuocNgoai, false);
+            if (vietNam) chonMuc(cboDanToc, RangBuoc.DanToc.Contains(dangChon) ? dangChon : "Kinh");
+            else cboDanToc.SelectedIndex = 0;
+        }
+
         void napXa()
         {
             if (dangNapDanhMuc) return;
             string maTinh = cboTinh.SelectedValue as string ?? "";
             cboXa.DataSource = sinhVien.getDanhSachXa(maTinh);
-        }
-
-        // In danh sách sinh viên đang hiện trên lưới (theo bộ lọc ngành, khóa và từ khóa), nhóm theo lớp
-        void btnInDanhSach_Click(object? sender, EventArgs e)
-        {
-            string nganh = cboLocNganh.SelectedValue as string ?? "";
-            string khoa = cboLocKhoaHoc.SelectedValue as string ?? "";
-            string boLoc = "Ngành: " + cboLocNganh.Text + "   -   Khóa: " + cboLocKhoaHoc.Text;
-            if (txtTimKiem.Text.Trim() != "") boLoc += "   -   Từ khóa: " + txtTimKiem.Text.Trim();
-            frmXemIn.inDanhSach(nganh, khoa, txtTimKiem.Text, boLoc);
         }
 
         void napLuoi()
@@ -212,14 +183,16 @@ namespace QLHSSV
 
         void lamMoi()
         {
-            foreach (TextBox t in new[] { txtMaSV, txtHoLot, txtTen, txtSoCCCD, txtTonGiao, txtNoiSinh,
-                                          txtQueQuan, txtMaLop, txtSDT, txtEmail, txtEmailPhu, txtSoNha,
-                                          txtTenDuong, txtHoTenCha, txtHoTenMe, txtTruongTHPT, txtNamTN,
-                                          txtToHop, txtDiemXT, txtDoiTuong })
+            foreach (TextBox t in new[] { txtMaSV, txtHoLot, txtTen, txtSoCCCD, txtMaLop, txtSDT, txtEmail,
+                                          txtEmailPhu, txtSoNha, txtTenDuong, txtHoTenCha, txtHoTenMe,
+                                          txtTruongTHPT, txtNamTN, txtDiemXT })
                 t.Clear();
 
-            txtDanToc.Text = "Kinh";
-            txtQuocTich.Text = "Việt Nam";
+            chonMuc(cboQuocTich, "Việt Nam");
+            capNhatDanToc();
+            chonMuc(cboDanToc, "Kinh");
+            foreach (ComboBox c in new[] { cboTonGiao, cboNoiSinh, cboQueQuan, cboToHop, cboDoiTuong, cboPhuongThuc })
+                c.SelectedIndex = 0;
             dtpNgaySinh.Value = new DateTime(DateTime.Today.Year - 18, 1, 1);
             dtpNgayCap.Value = DateTime.Today;
             dtpNgayCap.Checked = false;
@@ -228,7 +201,6 @@ namespace QLHSSV
             cboHeDaoTao.SelectedIndex = 0;
             cboTinhTrang.SelectedIndex = 0;
             cboKhuVuc.SelectedIndex = 0;
-            cboPhuongThuc.Text = "";
             if (cboNganh.Items.Count > 0) cboNganh.SelectedIndex = 0;
             if (cboKhoaHoc.Items.Count > 0) cboKhoaHoc.SelectedIndex = 0;
             if (cboTinh.Items.Count > 0) cboTinh.SelectedIndex = 0;
@@ -242,7 +214,6 @@ namespace QLHSSV
             btnThem.Enabled = true;
             btnSua.Enabled = false;
             btnXoa.Enabled = false;
-            btnInHoSo.Enabled = false;
             dgvSinhVien.ClearSelection();
             tabHoSo.SelectedIndex = 0;
             txtMaSV.Focus();
@@ -282,11 +253,12 @@ namespace QLHSSV
                 dtpNgayCap.Value = DateTime.Today;
                 dtpNgayCap.Checked = false;
             }
-            txtDanToc.Text = chuoi(sv, "DANTOC");
-            txtTonGiao.Text = chuoi(sv, "TONGIAO");
-            txtQuocTich.Text = chuoi(sv, "QUOCTICH");
-            txtNoiSinh.Text = chuoi(sv, "NOISINH");
-            txtQueQuan.Text = chuoi(sv, "QUEQUAN");
+            chonMuc(cboQuocTich, chuoi(sv, "QUOCTICH"));
+            capNhatDanToc();
+            chonMuc(cboDanToc, chuoi(sv, "DANTOC"));
+            chonMuc(cboTonGiao, chuoi(sv, "TONGIAO"));
+            chonMuc(cboNoiSinh, chuoi(sv, "NOISINH"));
+            chonMuc(cboQueQuan, chuoi(sv, "QUEQUAN"));
 
             cboNganh.SelectedValue = chuoi(sv, "MANGANH");
             cboKhoaHoc.SelectedValue = chuoi(sv, "MAKHOAHOC");
@@ -307,11 +279,11 @@ namespace QLHSSV
             txtHoTenMe.Text = chuoi(sv, "HOTENME");
             txtTruongTHPT.Text = chuoi(sv, "TRUONGTHPT");
             txtNamTN.Text = chuoi(sv, "NAMTNTHPT");
-            cboPhuongThuc.Text = chuoi(sv, "PHUONGTHUCXETTUYEN");
-            txtToHop.Text = chuoi(sv, "TOHOPXETTUYEN");
+            chonMuc(cboPhuongThuc, chuoi(sv, "PHUONGTHUCXETTUYEN"));
+            chonMuc(cboToHop, chuoi(sv, "TOHOPXETTUYEN"));
             txtDiemXT.Text = sv["DIEMXETTUYEN"] is decimal diem
                              ? diem.ToString("0.00", CultureInfo.InvariantCulture) : "";
-            txtDoiTuong.Text = chuoi(sv, "DOITUONGUUTIEN");
+            chonMuc(cboDoiTuong, chuoi(sv, "DOITUONGUUTIEN"));
             chonMuc(cboKhuVuc, chuoi(sv, "KHUVUCUUTIEN"));
 
             anhThe = chuoi(sv, "ANHTHE");
@@ -328,7 +300,6 @@ namespace QLHSSV
             btnThem.Enabled = false;
             btnSua.Enabled = true;
             btnXoa.Enabled = true;
-            btnInHoSo.Enabled = true;
         }
 
         string chuoi(DataRow dong, string cot)
@@ -374,8 +345,8 @@ namespace QLHSSV
                 return baoLoi(txtSoCCCD, "Số CCCD phải gồm đúng 12 chữ số.");
             if (dtpNgayCap.Checked && (dtpNgayCap.Value.Date > DateTime.Today || dtpNgayCap.Value.Date < ngaySinh))
                 return baoLoi(dtpNgayCap, "Ngày cấp CCCD phải sau ngày sinh và không quá hôm nay.");
-            if (txtDanToc.Text.Trim() == "") return baoLoi(txtDanToc, "Chưa nhập dân tộc.");
-            if (txtQuocTich.Text.Trim() == "") return baoLoi(txtQuocTich, "Chưa nhập quốc tịch.");
+            if (cboDanToc.Text == "") return baoLoi(cboDanToc, "Chưa chọn dân tộc.");
+            if (cboQuocTich.Text == "") return baoLoi(cboQuocTich, "Chưa chọn quốc tịch.");
 
             if (cboNganh.SelectedValue == null) return baoLoi(cboNganh, "Chưa chọn ngành.");
             if (cboKhoaHoc.SelectedValue == null) return baoLoi(cboKhoaHoc, "Chưa chọn khóa học.");
@@ -401,11 +372,7 @@ namespace QLHSSV
             return true;
         }
 
-        bool emailHopLe(string email)
-        {
-            email = email.Trim();
-            return email == "" || Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$");
-        }
+        bool emailHopLe(string email) => RangBuoc.emailHopLe(email);
 
         short? docNamTN()
         {
@@ -447,24 +414,24 @@ namespace QLHSSV
                 ["SONHA"] = rong(txtSoNha.Text),
                 ["TENDUONG"] = txtTenDuong.Text.Trim(),
                 ["SOCCCD"] = txtSoCCCD.Text.Trim(),
-                ["DANTOC"] = txtDanToc.Text.Trim(),
-                ["TONGIAO"] = rong(txtTonGiao.Text),
-                ["NOISINH"] = rong(txtNoiSinh.Text),
-                ["QUOCTICH"] = txtQuocTich.Text.Trim(),
+                ["DANTOC"] = cboDanToc.Text.Trim(),
+                ["TONGIAO"] = rong(cboTonGiao.Text),
+                ["NOISINH"] = rong(cboNoiSinh.Text),
+                ["QUOCTICH"] = cboQuocTich.Text.Trim(),
                 ["EMAILPHU"] = rong(txtEmailPhu.Text),
                 ["ANHTHE"] = rong(anhThe),
                 ["MALOP"] = txtMaLop.Text.Trim(),
                 ["HEDAOTAO"] = cboHeDaoTao.Text,
                 ["NGAYCAPCCCD"] = dtpNgayCap.Checked ? (object?)dtpNgayCap.Value.Date : null,
-                ["QUEQUAN"] = rong(txtQueQuan.Text),
+                ["QUEQUAN"] = rong(cboQueQuan.Text),
                 ["HOTENCHA"] = rong(txtHoTenCha.Text),
                 ["HOTENME"] = rong(txtHoTenMe.Text),
                 ["TRUONGTHPT"] = rong(txtTruongTHPT.Text),
                 ["NAMTNTHPT"] = docNamTN(),
                 ["PHUONGTHUCXETTUYEN"] = rong(cboPhuongThuc.Text),
-                ["TOHOPXETTUYEN"] = rong(txtToHop.Text.ToUpper()),
+                ["TOHOPXETTUYEN"] = rong(cboToHop.Text),
                 ["DIEMXETTUYEN"] = docDiemXT(),
-                ["DOITUONGUUTIEN"] = rong(txtDoiTuong.Text),
+                ["DOITUONGUUTIEN"] = rong(cboDoiTuong.Text),
                 ["KHUVUCUUTIEN"] = rong(cboKhuVuc.Text)
             };
         }

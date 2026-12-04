@@ -35,12 +35,12 @@ namespace QLHSSV
             dgvBoMon.MultiSelect = false;
             dgvBoMon.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
 
-            txtMaBoMon.MaxLength = 10;
+            RangBuoc.chiNhapMa(txtMaBoMon, 10);
             txtTenBoMon.MaxLength = 100;
             txtTruongBoMon.MaxLength = 100;
-            txtEmail.MaxLength = 100;
-            txtSoNoiBo.MaxLength = 5;
-            txtTrangThongTin.MaxLength = 200;
+            RangBuoc.khongKhoangTrang(txtEmail, 100, "Email không có khoảng trắng.");
+            RangBuoc.chiNhapSo(txtSoNoiBo, 5, "Số nội bộ chỉ gồm chữ số (tối đa 5 số).");
+            RangBuoc.khongKhoangTrang(txtTrangThongTin, 200, "Địa chỉ trang thông tin không có khoảng trắng.");
             txtMoTa.MaxLength = 1000;
 
             napLuoi(boMon.getAllBoMon());
@@ -101,6 +101,12 @@ namespace QLHSSV
             {
                 MessageBox.Show("Chưa chọn khoa. Nếu danh sách trống, hãy thêm khoa trước.", "Thiếu thông tin");
                 cboKhoa.Focus();
+                return false;
+            }
+            if (!RangBuoc.emailHopLe(txtEmail.Text))
+            {
+                MessageBox.Show("Email không đúng dạng, ví dụ ten@tvu.edu.vn.", "Dữ liệu không hợp lệ");
+                txtEmail.Focus();
                 return false;
             }
             return true;

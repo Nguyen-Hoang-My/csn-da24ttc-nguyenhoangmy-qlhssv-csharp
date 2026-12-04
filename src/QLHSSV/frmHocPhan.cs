@@ -28,10 +28,10 @@ namespace QLHSSV
             dgvHocPhan.MultiSelect = false;
             dgvHocPhan.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
 
-            txtMaHP.MaxLength = 10;
+            RangBuoc.chiNhapMa(txtMaHP, 10);
             txtTenHP.MaxLength = 100;
-            txtSoTinChi.MaxLength = 2;
-            txtTyLe.MaxLength = 3;
+            RangBuoc.chiNhapSo(txtSoTinChi, 2, "Số tín chỉ là số nguyên từ 1 đến 10.");
+            RangBuoc.chiNhapSo(txtTyLe, 3, "Tỷ lệ quá trình là số nguyên từ 0 đến 100.");
 
             napLuoi(hocPhan.getAllHocPhan());
             lamMoi();

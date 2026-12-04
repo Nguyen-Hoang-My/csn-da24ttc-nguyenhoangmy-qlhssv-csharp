@@ -36,7 +36,6 @@
             lbTongKet = new Label();
             dgvTongKet = new DataGridView();
             lblTichLuy = new Label();
-            btnIn = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvDiem).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvTongKet).BeginInit();
             SuspendLayout();
@@ -119,16 +118,6 @@
             lblTichLuy.TabIndex = 8;
             lblTichLuy.Text = "";
             //
-            // btnIn
-            //
-            btnIn.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnIn.Location = new Point(868, 604);
-            btnIn.Name = "btnIn";
-            btnIn.Size = new Size(120, 30);
-            btnIn.TabIndex = 9;
-            btnIn.Text = "In bảng điểm";
-            btnIn.UseVisualStyleBackColor = true;
-            //
             // frmBangDiem
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -143,7 +132,6 @@
             Controls.Add(lbTongKet);
             Controls.Add(dgvTongKet);
             Controls.Add(lblTichLuy);
-            Controls.Add(btnIn);
             Name = "frmBangDiem";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Bảng điểm toàn khóa";
@@ -164,6 +152,5 @@
         private Label lbTongKet;
         private DataGridView dgvTongKet;
         private Label lblTichLuy;
-        private Button btnIn;
     }
 }
