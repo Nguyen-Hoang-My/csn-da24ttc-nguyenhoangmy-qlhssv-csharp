@@ -10,9 +10,14 @@ namespace QLHSSV
     public partial class frmSinhVien : Form
     {
         SinhVien sinhVien;
+        // Đường dẫn ảnh thẻ của sinh viên đang nhập (tính từ thư mục chương trình), chưa có ảnh thì để trống.
         string anhThe = "";           
+        // Cờ đánh dấu đang nạp ComboBox, để bỏ qua các sự kiện đổi lựa chọn bắn ra trong lúc nạp.
         bool dangNapDanhMuc = false;   
 
+        // Hàm khởi tạo form: tạo đối tượng SinhVien và gắn sự kiện cho lưới, các nút, các ComboBox lọc.
+        // Đổi tỉnh thì nạp lại danh sách xã, đổi quốc tịch thì đổi lại danh sách dân tộc,
+        // tích hoặc bỏ tích giấy tờ thì cập nhật lại dòng báo giấy tờ còn thiếu.
         public frmSinhVien()
         {
             InitializeComponent();
@@ -39,6 +44,9 @@ namespace QLHSSV
             clbGiayTo.ItemCheck += (s, e) => BeginInvoke(new Action(capNhatGiayToThieu));
         }
 
+        // Khi form vừa mở: đổ các danh sách cố định vào ComboBox (giới tính, hệ đào tạo, dân tộc, tôn giáo...),
+        // gắn ràng buộc nhập liệu cho từng ô (mã SV 9 số, CCCD 12 số, họ tên chỉ có chữ...),
+        // sau đó nạp danh mục từ cơ sở dữ liệu và nạp danh sách sinh viên lên lưới.
         void frmSinhVien_Load(object? sender, EventArgs e)
         {
             cboGioiTinh.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -88,6 +96,8 @@ namespace QLHSSV
             }
         }
 
+        // Nạp các danh mục lấy từ cơ sở dữ liệu: ngành, khóa học, tỉnh thành, hai ComboBox lọc
+        // và danh sách giấy tờ (mỗi giấy tờ là một ô tích).
         void napDanhMuc()
         {
             dangNapDanhMuc = true;
@@ -117,6 +127,7 @@ namespace QLHSSV
             napXa();
         }
 
+        // Gắn bảng dữ liệu vào ComboBox: cột nào để hiện, cột nào làm giá trị.
         void ganCombo(ComboBox c, DataTable bang, string cotHien, string cotGiaTri)
         {
             c.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -125,6 +136,7 @@ namespace QLHSSV
             c.DataSource = bang;
         }
 
+        // Thêm dòng "(Tất cả)" lên đầu danh sách lọc, chọn dòng này nghĩa là không lọc theo mục đó.
         DataTable themDongTatCa(DataTable bang, string cotMa, string cotTen)
         {
             DataRow dong = bang.NewRow();
@@ -144,6 +156,7 @@ namespace QLHSSV
             else cboDanToc.SelectedIndex = 0;
         }
 
+        // Nạp danh sách xã, phường của tỉnh đang chọn.
         void napXa()
         {
             if (dangNapDanhMuc) return;
@@ -151,6 +164,7 @@ namespace QLHSSV
             cboXa.DataSource = sinhVien.getDanhSachXa(maTinh);
         }
 
+        // Lọc sinh viên theo ngành, khóa học, từ khóa rồi nạp lên lưới và hiện tổng số sinh viên.
         void napLuoi()
         {
             if (dangNapDanhMuc) return;
@@ -181,6 +195,8 @@ namespace QLHSSV
             }
         }
 
+        // Xóa trắng tất cả các ô và đưa ComboBox về giá trị mặc định để chuẩn bị thêm sinh viên mới.
+        // Lúc này chỉ bật nút Thêm, tắt nút Sửa và Xóa, rồi quay về tab đầu tiên.
         void lamMoi()
         {
             foreach (TextBox t in new[] { txtMaSV, txtHoLot, txtTen, txtSoCCCD, txtMaLop, txtSDT, txtEmail,
@@ -219,6 +235,7 @@ namespace QLHSSV
             txtMaSV.Focus();
         }
 
+        // Khi bấm vào một sinh viên trên lưới thì lấy đầy đủ hồ sơ của sinh viên đó từ cơ sở dữ liệu để hiện lên form.
         void dgvSinhVien_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -235,6 +252,8 @@ namespace QLHSSV
             }
         }
 
+        // Đưa hồ sơ của sinh viên lên các ô trên form, kể cả ảnh thẻ và các giấy tờ đã nộp.
+        // Mã sinh viên bị khóa lại không cho sửa, nút Thêm tắt, nút Sửa và Xóa được bật.
         void hienSinhVien(DataRow sv)
         {
             txtMaSV.Text = chuoi(sv, "MASV");
@@ -302,11 +321,13 @@ namespace QLHSSV
             btnXoa.Enabled = true;
         }
 
+        // Lấy giá trị của một cột dạng chuỗi, ô NULL thì trả về chuỗi rỗng.
         string chuoi(DataRow dong, string cot)
         {
             return dong[cot] == DBNull.Value ? "" : dong[cot].ToString() ?? "";
         }
 
+        // Chọn đúng mục trong ComboBox theo giá trị. Nếu giá trị cũ không có trong danh sách thì thêm vào để vẫn hiện được.
         void chonMuc(ComboBox c, string giaTri)
         {
             int viTri = c.Items.IndexOf(giaTri);
@@ -318,6 +339,7 @@ namespace QLHSSV
             c.SelectedIndex = viTri;
         }
 
+        // Báo lỗi khi kiểm tra dữ liệu: tự chuyển sang tab chứa ô bị lỗi, hiện thông báo, đưa con trỏ về ô đó và trả về false.
         bool baoLoi(Control o, string thongBao)
         {
             Control? cha = o.Parent;
@@ -328,6 +350,9 @@ namespace QLHSSV
             return false;
         }
 
+        // Kiểm tra dữ liệu trước khi thêm hoặc sửa hồ sơ. Việc đầu tiên là kiểm tra các thông tin bắt buộc đã điền chưa,
+        // kế tiếp kiểm tra từng ô có đúng dạng không: mã SV đúng 9 số, đủ 15 tuổi khi nhập học, CCCD đúng 12 số,
+        // số điện thoại, email, năm tốt nghiệp, điểm xét tuyển. Cuối cùng kiểm tra trùng mã SV và trùng số CCCD.
         bool duLieuHopLe(bool dangThem)
         {
             string maSV = txtMaSV.Text.Trim();
@@ -372,8 +397,10 @@ namespace QLHSSV
             return true;
         }
 
+        // Kiểm tra email đúng dạng, dùng lại hàm trong RangBuoc.
         bool emailHopLe(string email) => RangBuoc.emailHopLe(email);
 
+        // Đọc năm tốt nghiệp THPT, hợp lệ là từ 1990 đến năm nay, sai hoặc để trống thì trả về null.
         short? docNamTN()
         {
             if (short.TryParse(txtNamTN.Text.Trim(), out short nam) && nam >= 1990 && nam <= DateTime.Today.Year)
@@ -381,6 +408,7 @@ namespace QLHSSV
             return null;
         }
 
+        // Đọc điểm xét tuyển (cho phép dấu phẩy hoặc dấu chấm), hợp lệ là từ 0 đến 40, sai thì trả về null.
         decimal? docDiemXT()
         {
             string s = txtDiemXT.Text.Trim().Replace(',', '.');
@@ -390,11 +418,14 @@ namespace QLHSSV
             return null;
         }
 
+        // Ô để trống thì trả về null để lưu NULL vào cơ sở dữ liệu, có chữ thì bỏ khoảng trắng hai đầu.
         string? rong(string s)
         {
             return string.IsNullOrWhiteSpace(s) ? null : s.Trim();
         }
 
+        // Gom tất cả dữ liệu trên form thành Dictionary: tên cột trong bảng SINHVIEN - giá trị,
+        // để lớp SinhVien dựa vào đó tự ghép câu lệnh thêm hoặc sửa.
         Dictionary<string, object?> layDuLieu()
         {
             return new Dictionary<string, object?>
@@ -436,11 +467,13 @@ namespace QLHSSV
             };
         }
 
+        // Lấy danh sách mã các giấy tờ đang được tích.
         List<string> giayToDaChon()
         {
             return clbGiayTo.CheckedItems.Cast<MucGiayTo>().Select(g => g.Ma).ToList();
         }
 
+        // Kiểm tra các giấy tờ bắt buộc chưa được tích, còn thiếu thì ghi tên ra bằng chữ đỏ, đủ rồi thì báo chữ xanh.
         void capNhatGiayToThieu()
         {
             List<string> thieu = new List<string>();
@@ -461,6 +494,8 @@ namespace QLHSSV
             }
         }
 
+        // Chọn ảnh thẻ cho sinh viên. Phải có mã SV trước vì ảnh được đặt tên theo mã sinh viên.
+        // Ảnh được chép vào thư mục AnhThe của chương trình, trong cơ sở dữ liệu chỉ lưu đường dẫn tới ảnh.
         void btnChonAnh_Click(object? sender, EventArgs e)
         {
             string maSV = txtMaSV.Text.Trim();
@@ -490,6 +525,7 @@ namespace QLHSSV
             }
         }
 
+        // Hiện ảnh thẻ lên khung ảnh. Ảnh được đọc ra bản sao để không giữ khóa file, sau này còn thay ảnh được.
         void hienAnh()
         {
             picAnhThe.Image?.Dispose();
@@ -503,6 +539,8 @@ namespace QLHSSV
                 picAnhThe.Image = new Bitmap(goc);
         }
 
+        // Thêm hồ sơ sinh viên: kiểm tra dữ liệu, hợp lệ thì lưu sinh viên vào cơ sở dữ liệu,
+        // sau đó lưu các giấy tờ đã nộp, nạp lại lưới và làm mới form.
         void btnThem_Click(object? sender, EventArgs e)
         {
             try
@@ -521,6 +559,7 @@ namespace QLHSSV
             }
         }
 
+        // Cập nhật hồ sơ sinh viên đang chọn và danh sách giấy tờ đã nộp, xong thì nạp lại lưới.
         void btnSua_Click(object? sender, EventArgs e)
         {
             try
@@ -538,6 +577,8 @@ namespace QLHSSV
             }
         }
 
+        // Xóa hồ sơ sinh viên. Sinh viên đã đăng ký học hoặc đang có tài khoản đăng nhập thì không cho xóa.
+        // Sinh viên nghỉ học thì nên đổi tình trạng thành "Thôi học" chứ không xóa, để còn giữ lại kết quả học tập.
         void btnXoa_Click(object? sender, EventArgs e)
         {
             string maSV = txtMaSV.Text.Trim();
@@ -571,6 +612,7 @@ namespace QLHSSV
             }
         }
 
+        // Bỏ từ khóa, nạp lại các danh mục (phòng khi bên form khác vừa thêm ngành, khóa học mới) rồi nạp lại lưới.
         void btnLamMoi_Click(object? sender, EventArgs e)
         {
             try
@@ -587,12 +629,14 @@ namespace QLHSSV
         }
     }
 
+    // Một mục giấy tờ trong danh sách ô tích: giữ mã, tên và cho biết có bắt buộc hay không.
     class MucGiayTo
     {
         public string Ma = "";
         public string Ten = "";
         public bool BatBuoc;
 
+        // Tên giấy tờ hiện trong danh sách ô tích, giấy tờ bắt buộc thì có thêm chữ "(bắt buộc)" phía sau.
         public override string ToString()
         {
             return BatBuoc ? Ten + " (bắt buộc)" : Ten;

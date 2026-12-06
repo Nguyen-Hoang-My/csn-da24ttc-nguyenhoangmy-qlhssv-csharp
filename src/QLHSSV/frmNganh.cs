@@ -9,6 +9,7 @@ namespace QLHSSV
     {
         Nganh nganh;
 
+        // Hàm khởi tạo form: tạo đối tượng Nganh và gắn các sự kiện cho lưới, các nút Thêm, Sửa, Xóa, Làm mới, Tìm.
         public frmNganh()
         {
             InitializeComponent();
@@ -23,6 +24,8 @@ namespace QLHSSV
             btnTim.Click += btnTim_Click;
         }
 
+        // Khi form vừa mở: cài đặt lưới chỉ để xem và chọn cả dòng, gắn ràng buộc nhập liệu cho từng ô
+        // (ô nào chỉ nhập số, ô nào nhập mã viết hoa, độ dài tối đa...), sau đó nạp danh sách ngành lên lưới.
         void frmNganh_Load(object? sender, EventArgs e)
         {
             
@@ -45,6 +48,7 @@ namespace QLHSSV
             lamMoi();
         }
 
+        // Đưa bảng dữ liệu lên lưới và đặt lại tiêu đề các cột bằng tiếng Việt cho dễ đọc.
         void napLuoi(DataTable bang)
         {
             dgvNganh.DataSource = bang;
@@ -61,6 +65,7 @@ namespace QLHSSV
             dgvNganh.ClearSelection();
         }
 
+        // Xóa trắng các ô nhập để chuẩn bị thêm ngành mới. Lúc này chỉ bật nút Thêm, còn nút Sửa và Xóa thì tắt.
         void lamMoi()
         {
             txtMaNganh.Clear();
@@ -78,6 +83,8 @@ namespace QLHSSV
         }
 
         
+        // Đọc số năm đào tạo trong ô nhập, cho phép gõ dấu phẩy hoặc dấu chấm.
+        // Hợp lệ (từ 1 đến 7 năm) thì trả về số đó, sai thì trả về -1.
         decimal docThoiGian()
         {
             string s = txtThoiGian.Text.Trim().Replace(',', '.');
@@ -87,6 +94,8 @@ namespace QLHSSV
             return -1;
         }
 
+        // Kiểm tra các thông tin bắt buộc đã được điền hay chưa và dữ liệu có đúng dạng không.
+        // Nếu chưa thì báo lỗi, đưa con trỏ về ô bị thiếu và trả về false, đủ hết thì trả về true.
         bool duLieuHopLe()
         {
             if (txtMaNganh.Text.Trim() == "")
@@ -116,6 +125,8 @@ namespace QLHSSV
             return true;
         }
 
+        // Khi bấm vào một dòng trên lưới thì đưa thông tin của dòng đó lên các ô nhập để xem hoặc sửa.
+        // Mã là khóa chính nên bị khóa lại không cho sửa, nút Thêm tắt, nút Sửa và Xóa được bật.
         void dgvNganh_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -135,16 +146,21 @@ namespace QLHSSV
             btnXoa.Enabled = true;
         }
 
+        // Lấy giá trị của một ô trên dòng đang chọn, ô trống thì trả về chuỗi rỗng.
         string layO(DataGridViewRow dong, string tenCot)
         {
             return dong.Cells[tenCot].Value?.ToString() ?? "";
         }
 
+        // Lấy mã bộ môn đang chọn trong ComboBox bộ môn.
         string maBoMonDangChon()
         {
             return cboBoMon.SelectedValue?.ToString() ?? "";
         }
 
+        // Quá trình thêm một ngành được diễn ra như sau: việc đầu tiên là kiểm tra các thông tin bắt buộc đã được điền chưa, chưa thì báo lỗi.
+        // Kế tiếp kiểm tra mã có bị trùng không. Nếu đáp ứng đủ điều kiện thì chuyển thông tin vào cơ sở dữ liệu,
+        // sau đó nạp lại lưới để hiển thị ngành vừa thêm và làm mới các ô nhập.
         void btnThem_Click(object? sender, EventArgs e)
         {
             if (!duLieuHopLe()) return;
@@ -167,6 +183,7 @@ namespace QLHSSV
             }
         }
 
+        // Sửa ngành đang chọn: kiểm tra dữ liệu giống như khi thêm, hợp lệ thì cập nhật vào cơ sở dữ liệu rồi nạp lại lưới.
         void btnSua_Click(object? sender, EventArgs e)
         {
             if (!duLieuHopLe()) return;
@@ -183,6 +200,8 @@ namespace QLHSSV
             }
         }
 
+        // Xóa ngành đang chọn. Việc đầu tiên là kiểm tra ngành này còn sinh viên hoặc học phần trong chương trình học hay không,
+        // nếu còn thì không cho xóa để dữ liệu không bị mất liên kết. Không còn thì hỏi lại cho chắc rồi mới xóa.
         void btnXoa_Click(object? sender, EventArgs e)
         {
             try
@@ -209,6 +228,7 @@ namespace QLHSSV
             }
         }
 
+        // Bỏ từ khóa tìm kiếm, nạp lại toàn bộ danh sách và xóa trắng các ô nhập.
         void btnLamMoi_Click(object? sender, EventArgs e)
         {
             txtTimKiem.Clear();
@@ -217,6 +237,7 @@ namespace QLHSSV
             lamMoi();
         }
 
+        // Tìm ngành theo từ khóa trong ô tìm kiếm và chỉ hiện các dòng tìm được lên lưới.
         void btnTim_Click(object? sender, EventArgs e)
         {
             try

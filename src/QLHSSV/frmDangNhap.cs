@@ -3,6 +3,8 @@ using Microsoft.Data.SqlClient;
 
 namespace QLHSSV
 {
+    // FORM ĐĂNG NHẬP: là form mở ra đầu tiên khi chạy chương trình.
+    // Đăng nhập đúng thì lưu lại tên đăng nhập, họ tên, vai trò để form chính biết cần mở menu nào.
     public partial class frmDangNhap : Form
     {
         TaiKhoan taiKhoan;
@@ -12,6 +14,7 @@ namespace QLHSSV
         public string HoTen { get; private set; } = "";
         public string VaiTro { get; private set; } = "";
 
+        // Hàm khởi tạo form: gắn sự kiện cho nút Đăng nhập, nút Thoát và ô tích hiện mật khẩu.
         public frmDangNhap()
         {
             InitializeComponent();
@@ -25,6 +28,9 @@ namespace QLHSSV
             };
         }
 
+        // Khi bấm Đăng nhập: việc đầu tiên là kiểm tra đã nhập tên đăng nhập và mật khẩu chưa.
+        // Kế tiếp gọi lớp TaiKhoan để so với cơ sở dữ liệu. Sai thì báo lỗi và xóa ô mật khẩu cho nhập lại,
+        // tài khoản bị khóa thì cũng không cho vào. Đúng hết thì đóng form với kết quả OK để mở form chính.
         void btnDangNhap_Click(object? sender, EventArgs e)
         {
             if (txtTenDangNhap.Text.Trim() == "" || txtMatKhau.Text == "")

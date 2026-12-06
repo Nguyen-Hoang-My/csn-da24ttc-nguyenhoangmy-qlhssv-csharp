@@ -10,6 +10,8 @@
 
         public bool DangXuat { get; private set; } = false;
 
+        // Hàm khởi tạo form chính: nhận thông tin người vừa đăng nhập và lưu vào PhienDangNhap để các form khác dùng.
+        // Sau đó gắn sự kiện cho từng mục menu, mỗi mục sẽ mở form chức năng tương ứng.
         public frmMain(string tenDangNhap, string hoTen, string vaiTro)
         {
             InitializeComponent();
@@ -51,12 +53,14 @@
             mnuBaoCaoThongKe.Click += (s, e) => moForm("BaoCaoThongKe", () => new frmThongKe(true));
         }
 
+        // Khi form chính mở ra: hiện tên người dùng và vai trò ở thanh dưới, rồi ẩn hoặc hiện menu theo vai trò.
         void frmMain_Load(object? sender, EventArgs e)
         {
             lblNguoiDung.Text = "Người dùng: " + hoTen + " (" + tenDangNhap + ")   |   Vai trò: " + tenVaiTro(vaiTro);
             phanQuyen();
         }
 
+        // Đổi mã vai trò trong cơ sở dữ liệu (ADMIN, GIAOVU, SINHVIEN) sang tên tiếng Việt để hiển thị.
         string tenVaiTro(string ma)
         {
             switch (ma)
@@ -68,6 +72,7 @@
             }
         }
 
+        // Phân quyền: vai trò nào thì chỉ thấy các menu của vai trò đó, menu không được phép thì bị ẩn đi.
         void phanQuyen()
         {
             bool quanTri = vaiTro == "ADMIN", giaoVu = vaiTro == "GIAOVU", sinhVien = vaiTro == "SINHVIEN";
@@ -116,6 +121,8 @@
             moForm(khoa, () => taoForm(maSV));
         }
 
+        // Đăng xuất: hỏi lại cho chắc, đồng ý thì đánh dấu DangXuat rồi đóng form chính,
+        // Program sẽ dựa vào đó để mở lại form đăng nhập.
         void mnuDangXuat_Click(object? sender, EventArgs e)
         {
             DialogResult traLoi = MessageBox.Show("Đăng xuất khỏi hệ thống?", "Xác nhận",

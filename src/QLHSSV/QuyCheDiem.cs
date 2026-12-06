@@ -1,9 +1,15 @@
 ﻿namespace QLHSSV
 {
+    // Các quy định về điểm theo quy chế đào tạo, dùng để tính điểm ngay trên lưới khi đang nhập điểm.
+    // Cách tính ở đây phải giống với hàm và view trong SQL thì điểm hiện ra mới khớp nhau.
     static class QuyCheDiem
     {
+        // Thi lần 2 thì điểm học phần tối đa chỉ được 6,9.
         public const decimal DiemToiDaThiLan2 = 6.9m;
 
+        // Tính điểm học phần theo thang 10, làm tròn 1 chữ số thập phân.
+        // Nếu chưa có điểm thi, hoặc học phần có tính điểm quá trình mà chưa có điểm quá trình thì chưa tính được, trả về null.
+        // Nếu có điểm thi lần 2 thì lấy điểm thi lần 2 thay cho lần 1, sau đó giới hạn không vượt quá 6,9.
         public static decimal? diemHocPhan(decimal? diemQuaTrinh, decimal? diemThi, decimal? diemThiLan2, decimal tyLeQuaTrinh)
         {
             if (diemThi == null) return null;
@@ -15,6 +21,7 @@
             return diem;
         }
 
+        // Đổi điểm học phần thang 10 sang điểm chữ (A, B+, B, C+, C, D+, D, F).
         public static string diemChu(decimal? diem)
         {
             if (diem == null) return "";

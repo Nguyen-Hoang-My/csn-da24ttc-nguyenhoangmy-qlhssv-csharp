@@ -3,13 +3,18 @@ using Microsoft.Data.SqlClient;
 
 namespace QLHSSV
 {
+    // LỚP GIAO DIỆN đăng ký học phần: bên trái là danh sách sinh viên, chọn một sinh viên và học kỳ
+    // thì bên phải hiện các học phần có thể đăng ký và các học phần đã đăng ký.
     public partial class frmDangKyHoc : Form
     {
         DangKyHoc dangKyHoc;
+        // Mã và tình trạng của sinh viên đang được chọn trên lưới.
         string maSVDangChon = "";
         string tinhTrangSV = "";
+        // Cờ đánh dấu đang nạp ComboBox học kỳ, để bỏ qua sự kiện đổi học kỳ bắn ra trong lúc nạp.
         bool dangNapDanhMuc = false;
 
+        // Hàm khởi tạo form: tạo đối tượng DangKyHoc và gắn sự kiện cho ô tìm sinh viên, lưới, ComboBox học kỳ và các nút.
         public frmDangKyHoc()
         {
             InitializeComponent();
@@ -27,6 +32,8 @@ namespace QLHSSV
             btnHuyDangKy.Click += btnHuyDangKy_Click;
         }
 
+        // Khi form vừa mở: cài đặt ba lưới, nạp danh sách học kỳ và tự chọn học kỳ đang diễn ra theo ngày hôm nay,
+        // sau đó nạp danh sách sinh viên.
         void frmDangKyHoc_Load(object? sender, EventArgs e)
         {
             caiDatLuoi(dgvSinhVien, false);
@@ -55,6 +62,7 @@ namespace QLHSSV
             }
         }
 
+        // Cài đặt chung cho một lưới: chỉ để xem, chọn cả dòng. Hai lưới học phần cho chọn nhiều dòng một lúc.
         void caiDatLuoi(DataGridView luoi, bool chonNhieu)
         {
             luoi.ReadOnly = true;
@@ -63,11 +71,13 @@ namespace QLHSSV
             luoi.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         }
 
+        // Lấy mã học kỳ đang chọn trong ComboBox.
         string maHocKyDangChon()
         {
             return cboHocKy.SelectedValue as string ?? "";
         }
 
+        // Tìm sinh viên theo từ khóa trong ô tìm kiếm và nạp lên lưới sinh viên.
         void napSinhVien()
         {
             try
@@ -87,6 +97,7 @@ namespace QLHSSV
             }
         }
 
+        // Khi bấm vào một sinh viên thì ghi nhớ mã sinh viên đó và nạp các học phần của sinh viên.
         void dgvSinhVien_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -94,6 +105,9 @@ namespace QLHSSV
             napHocPhan();
         }
 
+        // Nạp hai lưới học phần của sinh viên đang chọn trong học kỳ đang chọn.
+        // Việc đầu tiên là hiện thông tin sinh viên ở phía trên, kế tiếp nạp lưới học phần có thể đăng ký
+        // và lưới học phần đã đăng ký, cuối cùng cộng số tín chỉ đã đăng ký để hiện ở bên dưới.
         void napHocPhan()
         {
             if (dangNapDanhMuc) return;
@@ -150,6 +164,8 @@ namespace QLHSSV
             }
         }
 
+        // Đăng ký các học phần đang chọn ở lưới bên trên. Phải chọn sinh viên và sinh viên phải đang học mới đăng ký được.
+        // Học phần nào bị cơ sở dữ liệu từ chối (ví dụ trigger báo lỗi) thì ghi lại lý do, đăng ký xong báo một lần cho tất cả.
         void btnDangKy_Click(object? sender, EventArgs e)
         {
             if (maSVDangChon == "")
@@ -188,6 +204,8 @@ namespace QLHSSV
             MessageBox.Show(thongBao, "Kết quả đăng ký");
         }
 
+        // Hủy các học phần đang chọn ở lưới đã đăng ký. Học phần đã có điểm thì không cho hủy,
+        // chỉ hủy những học phần chưa có điểm, sau khi đã hỏi lại cho chắc.
         void btnHuyDangKy_Click(object? sender, EventArgs e)
         {
             if (dgvDaDangKy.SelectedRows.Count == 0)

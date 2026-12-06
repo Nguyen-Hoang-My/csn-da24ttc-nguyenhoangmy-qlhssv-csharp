@@ -10,18 +10,22 @@ namespace QLHSSV
     {
         ThaotacCSDL db;
 
+        // Khi tạo đối tượng ThongKe thì tạo luôn đối tượng ThaotacCSDL để làm việc với cơ sở dữ liệu.
         public ThongKe()
         {
             db = new ThaotacCSDL();
         }
 
+        // Các kiểu thống kê hiện trong ComboBox. Thứ tự ở đây khớp với số kieu trong hàm thongKe và danhSach.
         public static readonly string[] KieuThongKe =
         {
             "Khoa", "Ngành", "Khóa học", "Xếp loại học lực (tích lũy)", "Tình trạng nộp giấy tờ"
         };
 
+        // Điều kiện lọc theo khóa học và ngành, để trống thì không lọc.
         const string DieuKienLoc = "(@khoa = '' OR v.MAKHOAHOC = @khoa) AND (@nganh = '' OR v.MANGANH = @nganh)";
 
+        // Các cột đếm số sinh viên nữ và số sinh viên theo từng tình trạng học.
         const string CotTinhTrang =
             "SUM(CASE WHEN v.GIOITINH = N'Nữ' THEN 1 ELSE 0 END) AS NU, " +
             "SUM(CASE WHEN v.TINHTRANG = N'Đang học' THEN 1 ELSE 0 END) AS DANGHOC, " +
@@ -29,8 +33,12 @@ namespace QLHSSV
             "SUM(CASE WHEN v.TINHTRANG = N'Thôi học' THEN 1 ELSE 0 END) AS THOIHOC, " +
             "SUM(CASE WHEN v.TINHTRANG = N'Đã tốt nghiệp' THEN 1 ELSE 0 END) AS TOTNGHIEP, ";
 
+        // Tính phần trăm của từng nhóm so với tổng số sinh viên.
         const string CotTiLe = "CAST(ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 2) AS decimal(5,2)) AS TILE";
 
+        // Lấy bảng thống kê theo kiểu đang chọn: 0 theo khoa, 1 theo ngành, 2 theo khóa học,
+        // 3 theo xếp loại học lực, còn lại là tình trạng nộp giấy tờ.
+        // Riêng xếp loại thì liệt kê sẵn đủ các mức để mức nào không có sinh viên vẫn hiện số 0.
         public DataTable thongKe(int kieu, string maKhoaHoc, string maNganh)
         {
             string sql;
@@ -70,6 +78,8 @@ namespace QLHSSV
             return db.execute(sql, new SqlParameter("@khoa", maKhoaHoc), new SqlParameter("@nganh", maNganh));
         }
 
+        // Lấy danh sách sinh viên thuộc nhóm đang chọn trên lưới thống kê (ví dụ bấm vào một ngành).
+        // Cột dùng để lọc thay đổi theo kiểu thống kê, lấy từ mảng cotNhom.
         public DataTable danhSach(int kieu, string maNhom, string maKhoaHoc, string maNganh)
         {
             string[] cotNhom = { "MAKHOA", "MANGANH", "MAKHOAHOC", "XEPLOAI", "MANGANH" };
@@ -82,12 +92,14 @@ namespace QLHSSV
                               new SqlParameter("@nhom", maNhom));
         }
 
+        // Lấy danh sách khóa học cho ComboBox, thêm sẵn dòng "(Tất cả khóa)" lên đầu.
         public DataTable getDanhSachKhoaHoc()
         {
             return db.execute("SELECT '' AS MAKHOAHOC, N'(Tất cả khóa)' AS TENKHOAHOC, 9999 AS NAM " +
                               "UNION ALL SELECT MAKHOAHOC, TENKHOAHOC, NAMBATDAU FROM KHOAHOC ORDER BY NAM DESC");
         }
 
+        // Lấy danh sách ngành cho ComboBox, thêm sẵn dòng "(Tất cả ngành)" lên đầu.
         public DataTable getDanhSachNganh()
         {
             return db.execute("SELECT '' AS MANGANH, N'(Tất cả ngành)' AS TENNGANH, 0 AS THUTU " +

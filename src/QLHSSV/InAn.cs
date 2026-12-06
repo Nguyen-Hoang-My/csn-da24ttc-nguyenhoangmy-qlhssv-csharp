@@ -9,11 +9,14 @@ namespace QLHSSV
     {
         ThaotacCSDL db;
 
+        // Khi tạo đối tượng InAn thì tạo luôn đối tượng ThaotacCSDL để làm việc với cơ sở dữ liệu.
         public InAn()
         {
             db = new ThaotacCSDL();
         }
 
+        // Lấy toàn bộ thông tin hồ sơ của một sinh viên cho mẫu in hồ sơ.
+        // Ô nào để trống thì đổi thành chuỗi rỗng để trên bản in không bị hiện chữ NULL.
         public DataTable getHoSo(string maSV)
         {
             string sql =
@@ -37,6 +40,8 @@ namespace QLHSSV
                 "WHERE s.MASV = @sv";
             DataTable kq = db.execute(sql, new SqlParameter("@sv", maSV));
 
+            // Thêm hai cột chứa ảnh thẻ. Trong cơ sở dữ liệu chỉ lưu đường dẫn ảnh,
+            // nên ở đây đọc file ảnh ra thành mảng byte để đưa vào mẫu in, không có ảnh thì bỏ qua.
             kq.Columns.Add("ANH", typeof(byte[]));
             kq.Columns.Add("ANHMIME", typeof(string));
             foreach (DataRow r in kq.Rows)
@@ -52,6 +57,7 @@ namespace QLHSSV
             return kq;
         }
 
+        // Lấy danh sách giấy tờ cho bản in hồ sơ: đánh số thứ tự, ghi rõ đã nộp hay chưa nộp và ngày nộp.
         public DataTable getGiayTo(string maSV)
         {
             string sql =
@@ -64,6 +70,7 @@ namespace QLHSSV
             return db.execute(sql, new SqlParameter("@sv", maSV));
         }
 
+        // Lấy phần thông tin sinh viên in ở đầu bảng điểm toàn khóa (họ tên, ngày sinh, ngành, khoa, lớp, khóa).
         public DataTable getThongTinBangDiem(string maSV)
         {
             string sql =

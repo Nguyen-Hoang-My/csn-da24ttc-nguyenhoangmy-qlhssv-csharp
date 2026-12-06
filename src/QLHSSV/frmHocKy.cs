@@ -4,10 +4,12 @@ using Microsoft.Data.SqlClient;
 
 namespace QLHSSV
 {
+    // LỚP GIAO DIỆN cho học kỳ: nhận thao tác của người dùng, gọi lớp HocKy để làm việc với cơ sở dữ liệu, rồi hiện kết quả lên lưới.
     public partial class frmHocKy : Form
     {
         HocKy hocKy;
 
+        // Hàm khởi tạo form: tạo đối tượng HocKy và gắn các sự kiện cho lưới, các nút Thêm, Sửa, Xóa, Làm mới, Tìm.
         public frmHocKy()
         {
             InitializeComponent();
@@ -24,6 +26,8 @@ namespace QLHSSV
             cboHocKySo.SelectedIndexChanged += (s, e) => tuDienMaVaTen();
         }
 
+        // Khi form vừa mở: cài đặt lưới chỉ để xem và chọn cả dòng, gắn ràng buộc nhập liệu cho từng ô
+        // (ô nào chỉ nhập số, ô nào nhập mã viết hoa, độ dài tối đa...), sau đó nạp danh sách học kỳ lên lưới.
         void frmHocKy_Load(object? sender, EventArgs e)
         {
             cboHocKySo.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -42,6 +46,7 @@ namespace QLHSSV
             lamMoi();
         }
 
+        // Đưa bảng dữ liệu lên lưới và đặt lại tiêu đề các cột bằng tiếng Việt cho dễ đọc.
         void napLuoi(DataTable bang)
         {
             dgvHocKy.DataSource = bang;
@@ -57,6 +62,7 @@ namespace QLHSSV
             dgvHocKy.ClearSelection();
         }
 
+        // Xóa trắng các ô nhập để chuẩn bị thêm học kỳ mới. Lúc này chỉ bật nút Thêm, còn nút Sửa và Xóa thì tắt.
         void lamMoi()
         {
             int namDau = DateTime.Today.Month >= 8 ? DateTime.Today.Year : DateTime.Today.Year - 1;
@@ -74,6 +80,8 @@ namespace QLHSSV
             txtNamHoc.Focus();
         }
 
+        // Khi đang thêm mới thì tự tạo mã và tên học kỳ từ năm học và học kỳ số.
+        // Ví dụ năm học 2025-2026, học kỳ 1 thì mã là 20251, tên là "Học kỳ 1, năm học 2025-2026". Học kỳ 3 là học kỳ hè.
         void tuDienMaVaTen()
         {
             if (!btnThem.Enabled) return;
@@ -84,6 +92,7 @@ namespace QLHSSV
             txtTenHocKy.Text = (so == "3" ? "Học kỳ hè" : "Học kỳ " + so) + ", năm học " + txtNamHoc.Text.Trim();
         }
 
+        // Đọc năm học dạng 2025-2026 và trả về năm đầu (2025). Năm sau phải hơn năm trước đúng 1 năm, sai thì trả về -1.
         int docNamDau()
         {
             Match m = Regex.Match(txtNamHoc.Text.Trim(), @"^(\d{4})-(\d{4})$");
@@ -93,6 +102,9 @@ namespace QLHSSV
             return dau;
         }
 
+        // Kiểm tra dữ liệu trước khi thêm hoặc sửa: năm học đúng dạng, đã nhập mã và tên,
+        // ngày kết thúc phải sau ngày bắt đầu và nằm trong năm học, không trùng mã, không trùng học kỳ trong cùng năm học.
+        // Có chỗ nào sai thì báo lỗi, đưa con trỏ về ô đó và trả về false.
         bool duLieuHopLe(bool dangThem)
         {
             int namDau = docNamDau();
@@ -142,6 +154,8 @@ namespace QLHSSV
             return true;
         }
 
+        // Khi bấm vào một dòng trên lưới thì đưa thông tin của dòng đó lên các ô nhập để xem hoặc sửa.
+        // Mã là khóa chính nên bị khóa lại không cho sửa, nút Thêm tắt, nút Sửa và Xóa được bật.
         void dgvHocKy_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -160,11 +174,15 @@ namespace QLHSSV
             btnXoa.Enabled = true;
         }
 
+        // Lấy giá trị của một ô trên dòng đang chọn, ô trống thì trả về chuỗi rỗng.
         string layO(DataGridViewRow dong, string tenCot)
         {
             return dong.Cells[tenCot].Value?.ToString() ?? "";
         }
 
+        // Quá trình thêm một học kỳ được diễn ra như sau: việc đầu tiên là kiểm tra các thông tin bắt buộc đã được điền chưa, chưa thì báo lỗi.
+        // Kế tiếp kiểm tra mã có bị trùng không. Nếu đáp ứng đủ điều kiện thì chuyển thông tin vào cơ sở dữ liệu,
+        // sau đó nạp lại lưới để hiển thị học kỳ vừa thêm và làm mới các ô nhập.
         void btnThem_Click(object? sender, EventArgs e)
         {
             try
@@ -182,6 +200,7 @@ namespace QLHSSV
             }
         }
 
+        // Sửa học kỳ đang chọn: kiểm tra dữ liệu giống như khi thêm, hợp lệ thì cập nhật vào cơ sở dữ liệu rồi nạp lại lưới.
         void btnSua_Click(object? sender, EventArgs e)
         {
             try
@@ -199,6 +218,8 @@ namespace QLHSSV
             }
         }
 
+        // Xóa học kỳ đang chọn. Việc đầu tiên là kiểm tra học kỳ này còn sinh viên đăng ký học hay không,
+        // nếu còn thì không cho xóa để dữ liệu không bị mất liên kết. Không còn thì hỏi lại cho chắc rồi mới xóa.
         void btnXoa_Click(object? sender, EventArgs e)
         {
             try
@@ -224,6 +245,7 @@ namespace QLHSSV
             }
         }
 
+        // Bỏ từ khóa tìm kiếm, nạp lại toàn bộ danh sách và xóa trắng các ô nhập.
         void btnLamMoi_Click(object? sender, EventArgs e)
         {
             txtTimKiem.Clear();
@@ -231,6 +253,7 @@ namespace QLHSSV
             lamMoi();
         }
 
+        // Tìm học kỳ theo từ khóa trong ô tìm kiếm và chỉ hiện các dòng tìm được lên lưới.
         void btnTim_Click(object? sender, EventArgs e)
         {
             try

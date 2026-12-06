@@ -9,9 +9,12 @@ namespace QLHSSV
     public partial class frmThongKe : Form
     {
         ThongKe thongKe;
+        // Cờ đánh dấu đang nạp dữ liệu, để bỏ qua các sự kiện đổi lựa chọn bắn ra trong lúc nạp.
         bool dangNap = false;
+        // Bảng số liệu thống kê đang hiện, dùng chung cho lưới, biểu đồ, bản in và file Excel.
         DataTable? bangThongKe;
 
+        // Tên tiếng Việt cho các cột, dùng để đặt tiêu đề cột trên hai lưới.
         static readonly Dictionary<string, string> TieuDe = new()
         {
             ["NHOM"] = "Nhóm", ["TONG"] = "Số SV", ["NU"] = "Nữ", ["DANGHOC"] = "Đang học",
@@ -23,8 +26,11 @@ namespace QLHSSV
             ["DTBTLHE4"] = "ĐTB TL (4)", ["XEPLOAI"] = "Xếp loại", ["SOGIAYTOTHIEU"] = "Giấy tờ thiếu"
         };
 
+        // Hàm khởi tạo không tham số để Visual Studio mở được form trong màn hình thiết kế, mặc định là cửa sổ Số liệu thống kê.
         public frmThongKe() : this(false) { }
 
+        // Hàm khởi tạo form: cheDoBaoCao = true thì là cửa sổ Báo cáo thống kê, có thêm nút In báo cáo và Xuất Excel.
+        // Sau đó gắn sự kiện cho các ComboBox lọc, lưới thống kê và khung vẽ biểu đồ.
         public frmThongKe(bool cheDoBaoCao)
         {
             InitializeComponent();
@@ -44,6 +50,8 @@ namespace QLHSSV
             btnInBaoCao.Click += btnInBaoCao_Click;
         }
 
+        // Khi form vừa mở: cài đặt hai lưới, nạp các kiểu thống kê, danh sách khóa học, ngành vào ComboBox
+        // rồi hiện bảng thống kê đầu tiên.
         void frmThongKe_Load(object? sender, EventArgs e)
         {
             foreach (DataGridView luoi in new[] { dgvThongKe, dgvChiTiet })
@@ -79,9 +87,12 @@ namespace QLHSSV
             }
         }
 
+        // Mã khóa học và mã ngành đang chọn để lọc.
         string maKhoaHoc => cboKhoaHoc.SelectedValue as string ?? "";
         string maNganh => cboNganh.SelectedValue as string ?? "";
 
+        // Nạp bảng thống kê theo kiểu và bộ lọc đang chọn, cộng tổng số sinh viên để hiện bên dưới,
+        // sau đó nạp danh sách chi tiết và vẽ lại biểu đồ.
         void napThongKe()
         {
             if (dangNap || cboLoai.SelectedIndex < 0) return;
@@ -113,6 +124,7 @@ namespace QLHSSV
             }
         }
 
+        // Nạp danh sách sinh viên của nhóm đang chọn ở bảng thống kê. Chưa chọn nhóm nào thì hiện tất cả sinh viên theo bộ lọc.
         void napChiTiet()
         {
             if (dangNap) return;
@@ -143,12 +155,14 @@ namespace QLHSSV
             }
         }
 
+        // Đặt tiêu đề tiếng Việt cho các cột của lưới, lấy từ danh sách TieuDe ở trên.
         void datTieuDe(DataGridView luoi)
         {
             foreach (DataGridViewColumn c in luoi.Columns)
                 if (TieuDe.TryGetValue(c.Name, out string? td)) c.HeaderText = td;
         }
 
+        // Vẽ biểu đồ lên khung trên form, nhóm đang chọn ở lưới thì được tô màu khác cho dễ nhìn.
         void pnlBieuDo_Paint(object? sender, PaintEventArgs e)
         {
             int dongChon = dgvThongKe.SelectedRows.Count > 0 ? dgvThongKe.SelectedRows[0].Index : -1;
@@ -242,6 +256,7 @@ namespace QLHSSV
                                tenNhom[cboLoai.SelectedIndex], cboLoai.SelectedIndex == 4);
         }
 
+        // Xuất ra file Excel gồm hai sheet: sheet bảng thống kê và sheet danh sách sinh viên.
         void btnXuatExcel_Click(object? sender, EventArgs e)
         {
             if (bangThongKe == null) return;

@@ -4,15 +4,23 @@ using Microsoft.Data.SqlClient;
 
 namespace QLHSSV
 {
+    // LỚP GIAO DIỆN nhập điểm: chọn học kỳ và học phần, sau đó nhập điểm trực tiếp trên lưới.
+    // Điểm học phần và điểm chữ được tính lại ngay khi gõ, bấm Lưu thì mới ghi vào cơ sở dữ liệu.
     public partial class frmNhapDiem : Form
     {
         DangKyHoc dangKyHoc;
+        // Bảng điểm đang hiện trên lưới. Dựa vào bảng này để biết dòng nào đã bị sửa mà chưa lưu.
         DataTable? bangDiem;
+        // Học kỳ và học phần đang nhập điểm, lưu lại để khi bấm Lưu thì ghi đúng chỗ.
         string maHocKyDangNhap = "";
         string maHPDangNhap = "";
+        // Tỷ lệ điểm quá trình của học phần đang nhập (mặc định 50%).
         decimal tyLeQuaTrinh = 0.5m;
+        // Cờ đánh dấu đang nạp ComboBox, để bỏ qua sự kiện đổi lựa chọn bắn ra trong lúc nạp.
         bool dangNapDanhMuc = false;
 
+        // Hàm khởi tạo form: gắn sự kiện cho ComboBox, lưới và các nút.
+        // Trước khi đổi học kỳ hoặc học phần thì hỏi có lưu điểm đang nhập dở không.
         public frmNhapDiem()
         {
             InitializeComponent();
@@ -34,6 +42,8 @@ namespace QLHSSV
             btnTaiLai.Click += (s, e) => napDiem();
         }
 
+        // Khi form vừa mở: cài đặt lưới cho nhập từng ô, nạp danh sách học kỳ,
+        // tự chọn học kỳ đang diễn ra theo ngày hôm nay rồi nạp các học phần của học kỳ đó.
         void frmNhapDiem_Load(object? sender, EventArgs e)
         {
             dgvDiem.AllowUserToAddRows = false;
@@ -65,6 +75,7 @@ namespace QLHSSV
             }
         }
 
+        // Nạp các học phần có sinh viên đăng ký trong học kỳ đang chọn vào ComboBox, rồi nạp điểm của học phần đầu tiên.
         void napHocPhan()
         {
             try
@@ -81,6 +92,9 @@ namespace QLHSSV
             }
         }
 
+        // Nạp danh sách sinh viên và điểm của học phần đang chọn lên lưới.
+        // Chỉ ba cột điểm (quá trình, thi lần 1, thi lần 2) là được sửa và được tô màu nền cho dễ nhận biết,
+        // các cột khác chỉ để xem. Học phần không tính điểm quá trình thì khóa luôn cột điểm quá trình.
         void napDiem()
         {
             maHocKyDangNhap = cboHocKy.SelectedValue as string ?? "";
@@ -131,6 +145,7 @@ namespace QLHSSV
             }
         }
 
+        // Kiểm tra cột đang xét có phải là một trong ba cột điểm được nhập hay không.
         bool laCotDiem(int cot)
         {
             if (cot < 0) return false;
@@ -138,6 +153,8 @@ namespace QLHSSV
             return ten == "DIEMQUATRINH" || ten == "DIEMTHI" || ten == "DIEMTHILAN2";
         }
 
+        // Đọc điểm người dùng gõ vào, cho phép dùng dấu phẩy hoặc dấu chấm.
+        // Để trống thì trả về null (chưa có điểm), sai hoặc ngoài khoảng 0 đến 10 thì đánh dấu không hợp lệ.
         decimal? docDiem(string s, out bool hopLe)
         {
             hopLe = true;
@@ -149,16 +166,21 @@ namespace QLHSSV
             return null;
         }
 
+        // Lấy giá trị điểm của một cột trên dòng, ô trống thì trả về null.
         decimal? giaTri(DataRow dong, string cot)
         {
             return dong[cot] == DBNull.Value ? null : (decimal)dong[cot];
         }
 
+        // Tính điểm học phần lần 1 (chưa tính thi lần 2), dùng để biết sinh viên có bị điểm F hay không.
         decimal? diemLan1(DataRow dong)
         {
             return QuyCheDiem.diemHocPhan(giaTri(dong, "DIEMQUATRINH"), giaTri(dong, "DIEMTHI"), null, tyLeQuaTrinh);
         }
 
+        // Kiểm tra điểm ngay khi người dùng rời khỏi ô vừa nhập. Điểm phải từ 0 đến 10.
+        // Riêng điểm thi lần 2 chỉ được nhập khi đã có đủ điểm lần 1 và điểm lần 1 bị F (dưới 4,0).
+        // Sai thì hiện lỗi ở đầu dòng và không cho rời khỏi ô.
         void dgvDiem_CellValidating(object? sender, DataGridViewCellValidatingEventArgs e)
         {
             if (!laCotDiem(e.ColumnIndex) || dgvDiem.Columns[e.ColumnIndex].ReadOnly) return;
@@ -179,6 +201,7 @@ namespace QLHSSV
             }
         }
 
+        // Đổi chữ người dùng gõ thành số để lưu vào bảng, ô để trống thì lưu là chưa có điểm.
         void dgvDiem_CellParsing(object? sender, DataGridViewCellParsingEventArgs e)
         {
             if (!laCotDiem(e.ColumnIndex)) return;
@@ -188,6 +211,7 @@ namespace QLHSSV
             e.ParsingApplied = true;
         }
 
+        // Mỗi khi một ô điểm thay đổi thì tính lại điểm học phần và điểm chữ của dòng đó ngay trên lưới.
         void dgvDiem_CellValueChanged(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0 || !laCotDiem(e.ColumnIndex)) return;
@@ -200,12 +224,14 @@ namespace QLHSSV
             lblTrangThai.Text = "Có điểm chưa lưu.";
         }
 
+        // Kiểm tra trên lưới có dòng nào đã sửa điểm mà chưa lưu hay không.
         bool coThayDoiChuaLuu()
         {
             dgvDiem.EndEdit();
             return bangDiem != null && bangDiem.GetChanges(DataRowState.Modified) != null;
         }
 
+        // Nếu còn điểm chưa lưu thì hỏi người dùng có muốn lưu trước khi chuyển sang học phần khác không.
         void hoiLuuTruocKhiDoi()
         {
             if (!coThayDoiChuaLuu()) return;
@@ -214,6 +240,9 @@ namespace QLHSSV
             if (traLoi == DialogResult.Yes) luuDiem(false);
         }
 
+        // Lưu các dòng điểm đã sửa vào cơ sở dữ liệu. Việc đầu tiên là kiểm tra lại điểm thi lần 2 một lượt,
+        // có sinh viên nào nhập sai thì báo tên ra và không lưu. Hợp lệ thì lưu từng dòng,
+        // xong thì đánh dấu đã lưu và nạp lại lưới nếu cần. Trả về true khi lưu thành công.
         bool luuDiem(bool napLai)
         {
             if (!coThayDoiChuaLuu() || bangDiem == null)
@@ -260,6 +289,7 @@ namespace QLHSSV
             }
         }
 
+        // Khi đóng form mà còn điểm chưa lưu thì hỏi: Có thì lưu rồi đóng, Không thì đóng luôn, Hủy thì ở lại form.
         void frmNhapDiem_FormClosing(object? sender, FormClosingEventArgs e)
         {
             if (!coThayDoiChuaLuu()) return;

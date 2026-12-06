@@ -4,16 +4,19 @@ using Microsoft.Data.SqlClient;
 namespace QLHSSV
 {
     
+    // LỚP XỬ LÝ cho bảng KHOA: chứa các câu lệnh SQL thêm, sửa, xóa, tìm kiếm khoa.
     class Khoa
     {
         ThaotacCSDL db;
 
+        // Khi tạo đối tượng Khoa thì tạo luôn đối tượng ThaotacCSDL để dùng cho các hàm bên dưới.
         public Khoa()
         {
             db = new ThaotacCSDL();
         }
 
         
+        // Lấy toàn bộ danh sách khoa, sắp xếp theo mã khoa, để hiển thị lên lưới.
         public DataTable getAllKhoa()
         {
             string sql = "SELECT MAKHOA, TENKHOA, TENTIENGANH, TENVIETTAT, LOAIDONVI, TRUONGDONVI, " +
@@ -23,6 +26,7 @@ namespace QLHSSV
         }
 
         
+        // Tìm khoa theo từ khóa người dùng gõ vào, so với cả mã khoa và tên khoa.
         public DataTable timKhoa(string tuKhoa)
         {
             string sql = "SELECT MAKHOA, TENKHOA, TENTIENGANH, TENVIETTAT, LOAIDONVI, TRUONGDONVI, " +
@@ -32,6 +36,7 @@ namespace QLHSSV
         }
 
         
+        // Kiểm tra mã khoa đã có trong cơ sở dữ liệu hay chưa, dùng trước khi thêm để không bị trùng mã.
         public bool tonTaiMaKhoa(string maKhoa)
         {
             string sql = "SELECT MAKHOA FROM KHOA WHERE MAKHOA = @ma";
@@ -39,12 +44,14 @@ namespace QLHSSV
         }
 
         
+        // Đếm số bộ môn đang thuộc khoa này. Nếu còn bộ môn thì không cho xóa khoa.
         public int demBoMon(string maKhoa)
         {
             string sql = "SELECT MABOMON FROM BOMON WHERE MAKHOA = @ma";
             return db.execute(sql, new SqlParameter("@ma", maKhoa.Trim())).Rows.Count;
         }
 
+        // Thêm một khoa mới vào bảng KHOA với các thông tin đã nhập trên form.
         public int themKhoa(string ma, string ten, string tenTiengAnh, string tenVietTat,
                             string loaiDonVi, string truongDonVi, string sdt, string soNoiBo,
                             string email, string website, string diaChi, string moTa)
@@ -58,6 +65,7 @@ namespace QLHSSV
         }
 
         
+        // Cập nhật lại thông tin của khoa theo mã khoa. Mã khoa là khóa chính nên không cho sửa.
         public int suaKhoa(string ma, string ten, string tenTiengAnh, string tenVietTat,
                            string loaiDonVi, string truongDonVi, string sdt, string soNoiBo,
                            string email, string website, string diaChi, string moTa)
@@ -70,6 +78,7 @@ namespace QLHSSV
                                                      truongDonVi, sdt, soNoiBo, email, website, diaChi, moTa));
         }
 
+        // Xóa khoa theo mã khoa.
         public int xoaKhoa(string maKhoa)
         {
             string sql = "DELETE FROM KHOA WHERE MAKHOA = @ma";
@@ -77,6 +86,8 @@ namespace QLHSSV
         }
 
         
+        // Gom các giá trị nhập vào thành danh sách tham số cho câu lệnh INSERT, UPDATE.
+        // Dùng chung cho cả thêm và sửa để khỏi phải viết lại hai lần.
         SqlParameter[] taoThamSo(string ma, string ten, string tenTiengAnh, string tenVietTat,
                                  string loaiDonVi, string truongDonVi, string sdt, string soNoiBo,
                                  string email, string website, string diaChi, string moTa)
@@ -99,6 +110,7 @@ namespace QLHSSV
         }
 
         
+        // Ô nào để trống thì lưu NULL vào cơ sở dữ liệu thay vì lưu chuỗi rỗng.
         object rongThiNull(string giaTri)
         {
             if (string.IsNullOrWhiteSpace(giaTri)) return DBNull.Value;

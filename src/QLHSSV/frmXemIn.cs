@@ -10,6 +10,9 @@ namespace QLHSSV
     {
         ReportViewer viewer;
 
+        // Hàm khởi tạo form xem in: nhận tên mẫu in (.rdlc), các bảng dữ liệu và tham số cần đưa vào mẫu.
+        // Việc đầu tiên là đọc mẫu in được nhúng sẵn trong chương trình, kế tiếp gắn các nguồn dữ liệu,
+        // thêm dòng "Vĩnh Long, ngày ... tháng ... năm ..." theo ngày hôm nay, sau đó hiện bản in ở chế độ xem trang in.
         public frmXemIn(string tieuDe, string mauIn, string tenFile, Dictionary<string, DataTable> nguonDuLieu,
                         Dictionary<string, string>? thamSo = null)
         {
@@ -46,6 +49,7 @@ namespace QLHSSV
         }
 
 
+        // In hồ sơ của một sinh viên: lấy hồ sơ và danh sách giấy tờ rồi mở bằng mẫu HoSoSinhVien.rdlc.
         public static void inHoSo(string maSV)
         {
             try
@@ -75,6 +79,7 @@ namespace QLHSSV
             }
         }
 
+        // In bảng điểm toàn khóa: lấy thông tin sinh viên, bảng điểm và tổng kết từng học kỳ rồi mở bằng mẫu BangDiem.rdlc.
         public static void inBangDiem(string maSV)
         {
             try

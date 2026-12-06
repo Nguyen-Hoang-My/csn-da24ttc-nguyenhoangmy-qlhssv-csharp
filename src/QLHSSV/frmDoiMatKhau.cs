@@ -3,10 +3,12 @@ using Microsoft.Data.SqlClient;
 
 namespace QLHSSV
 {
+    // FORM ĐỔI MẬT KHẨU cho người đang đăng nhập (mọi vai trò đều dùng được).
     public partial class frmDoiMatKhau : Form
     {
         TaiKhoan taiKhoan;
 
+        // Hàm khởi tạo form: hiện tên tài khoản đang đăng nhập, gắn sự kiện cho ô tích hiện mật khẩu và hai nút Đổi, Hủy.
         public frmDoiMatKhau()
         {
             InitializeComponent();
@@ -24,6 +26,9 @@ namespace QLHSSV
             btnHuy.Click += (s, e) => Close();
         }
 
+        // Khi bấm Đổi mật khẩu: kiểm tra đã nhập đủ 3 ô chưa, mật khẩu mới phải từ 6 ký tự trở lên,
+        // nhập lại phải khớp và phải khác mật khẩu cũ. Sau đó kiểm tra mật khẩu cũ có đúng không,
+        // đúng thì mới lưu mật khẩu mới vào cơ sở dữ liệu.
         void btnDoi_Click(object? sender, EventArgs e)
         {
             if (txtMatKhauCu.Text == "" || txtMatKhauMoi.Text == "" || txtNhapLai.Text == "")

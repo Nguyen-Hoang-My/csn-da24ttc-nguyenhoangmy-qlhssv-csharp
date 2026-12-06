@@ -3,11 +3,16 @@ using Microsoft.Data.SqlClient;
 
 namespace QLHSSV
 {
+    // LỚP GIAO DIỆN quản lý tài khoản (chỉ quản trị viên dùng): thêm, sửa, xóa tài khoản,
+    // đặt lại mật khẩu và tạo tài khoản hàng loạt cho sinh viên.
     public partial class frmTaiKhoan : Form
     {
         TaiKhoan taiKhoan;
+        // Cờ đánh dấu đang nạp ComboBox, để bỏ qua các sự kiện đổi lựa chọn bắn ra trong lúc nạp.
         bool dangNapDanhMuc = false;
 
+        // Hàm khởi tạo form: tạo đối tượng TaiKhoan và gắn sự kiện cho lưới, các ComboBox và các nút.
+        // Ô tìm kiếm bấm Enter thì tìm luôn, không cần bấm nút Tìm.
         public frmTaiKhoan()
         {
             InitializeComponent();
@@ -31,6 +36,7 @@ namespace QLHSSV
             };
         }
 
+        // Khi form vừa mở: cài đặt lưới, gắn ràng buộc nhập liệu, đổ sẵn các lựa chọn vai trò, trạng thái rồi nạp danh sách tài khoản.
         void frmTaiKhoan_Load(object? sender, EventArgs e)
         {
             dgvTaiKhoan.ReadOnly = true;
@@ -59,6 +65,7 @@ namespace QLHSSV
             lamMoi();
         }
 
+        // Đổi tên vai trò hiện trên form (Quản trị, Giáo vụ, Sinh viên) sang mã lưu trong cơ sở dữ liệu.
         string maVaiTro(string ten)
         {
             switch (ten)
@@ -70,6 +77,7 @@ namespace QLHSSV
             }
         }
 
+        // Nạp danh sách tài khoản lên lưới theo vai trò đang lọc và từ khóa tìm kiếm.
         void napLuoi()
         {
             try
@@ -92,6 +100,7 @@ namespace QLHSSV
             }
         }
 
+        // Nạp danh sách sinh viên chưa có tài khoản vào ComboBox mã sinh viên.
         void napSinhVien(string maSVGiuLai)
         {
             dangNapDanhMuc = true;
@@ -100,6 +109,7 @@ namespace QLHSSV
             dangNapDanhMuc = false;
         }
 
+        // Xóa trắng các ô để chuẩn bị thêm tài khoản mới, vai trò mặc định là Giáo vụ.
         void lamMoi()
         {
             txtTenDangNhap.Clear();
@@ -118,6 +128,7 @@ namespace QLHSSV
             txtTenDangNhap.Focus();
         }
 
+        // Chỉ khi chọn vai trò Sinh viên thì mới cho chọn mã sinh viên, vai trò khác thì khóa ô này lại.
         void capNhatOMaSV()
         {
             bool laSV = cboVaiTro.Text == "Sinh viên";
@@ -125,6 +136,8 @@ namespace QLHSSV
             if (!laSV) cboMaSV.SelectedIndex = -1;
         }
 
+        // Khi đang thêm mới mà chọn một sinh viên thì tự điền tên đăng nhập, họ tên theo sinh viên đó,
+        // mật khẩu nếu đang trống thì cũng điền sẵn bằng mã sinh viên.
         void cboMaSV_SelectedIndexChanged(object? sender, EventArgs e)
         {
             if (dangNapDanhMuc || !btnThem.Enabled) return;
@@ -136,6 +149,8 @@ namespace QLHSSV
             }
         }
 
+        // Khi bấm vào một dòng trên lưới thì đưa thông tin tài khoản lên các ô để sửa.
+        // Ô mật khẩu để trống, nếu không nhập gì thì khi sửa sẽ giữ nguyên mật khẩu cũ.
         void dgvTaiKhoan_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -157,6 +172,9 @@ namespace QLHSSV
             btnDatLaiMK.Enabled = true;
         }
 
+        // Kiểm tra dữ liệu trước khi thêm hoặc sửa: tên đăng nhập không trống, không có khoảng trắng, đã nhập họ tên,
+        // vai trò Sinh viên thì phải chọn sinh viên, mật khẩu khi thêm mới phải từ 6 ký tự,
+        // không trùng tên đăng nhập và mỗi sinh viên chỉ có một tài khoản.
         bool duLieuHopLe(bool dangThem)
         {
             string ten = txtTenDangNhap.Text.Trim();
@@ -201,6 +219,8 @@ namespace QLHSSV
             return true;
         }
 
+        // Kiểm tra sau khi sửa hoặc xóa thì hệ thống còn ít nhất một quản trị viên đang hoạt động hay không.
+        // Đồng thời không cho người đang đăng nhập tự khóa hoặc tự xóa tài khoản của chính mình.
         bool conQuanTriSauKhiDoi(string ten, bool vanLaQuanTriHoatDong)
         {
             if (vanLaQuanTriHoatDong) return true;
@@ -217,11 +237,13 @@ namespace QLHSSV
             return true;
         }
 
+        // Lấy mã sinh viên đang chọn, chỉ có khi vai trò là Sinh viên, vai trò khác thì trả về chuỗi rỗng.
         string maSVDangChon()
         {
             return cboVaiTro.Text == "Sinh viên" ? (cboMaSV.SelectedValue?.ToString() ?? "") : "";
         }
 
+        // Thêm tài khoản mới: kiểm tra dữ liệu, hợp lệ thì lưu vào cơ sở dữ liệu (mật khẩu được băm trước khi lưu) rồi nạp lại lưới.
         void btnThem_Click(object? sender, EventArgs e)
         {
             try
@@ -239,6 +261,7 @@ namespace QLHSSV
             }
         }
 
+        // Sửa tài khoản đang chọn. Nếu có nhập mật khẩu mới thì đổi luôn mật khẩu, để trống thì giữ mật khẩu cũ.
         void btnSua_Click(object? sender, EventArgs e)
         {
             try
@@ -265,6 +288,7 @@ namespace QLHSSV
             }
         }
 
+        // Xóa tài khoản đang chọn, sau khi kiểm tra vẫn còn quản trị viên khác và đã hỏi lại cho chắc.
         void btnXoa_Click(object? sender, EventArgs e)
         {
             string ten = txtTenDangNhap.Text.Trim();
@@ -284,6 +308,8 @@ namespace QLHSSV
             }
         }
 
+        // Đặt lại mật khẩu khi người dùng quên: tài khoản sinh viên thì mật khẩu mới là mã sinh viên,
+        // tài khoản khác thì là tên đăng nhập + "@123".
         void btnDatLaiMK_Click(object? sender, EventArgs e)
         {
             string ten = txtTenDangNhap.Text.Trim();
@@ -302,6 +328,7 @@ namespace QLHSSV
             }
         }
 
+        // Tạo nhanh tài khoản cho tất cả sinh viên chưa có tài khoản, xong thì báo số tài khoản vừa tạo.
         void btnTaoHangLoat_Click(object? sender, EventArgs e)
         {
             DialogResult traLoi = MessageBox.Show("Tạo tài khoản cho tất cả sinh viên chưa có tài khoản?\n" +

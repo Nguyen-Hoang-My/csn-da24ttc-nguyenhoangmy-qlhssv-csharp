@@ -11,8 +11,10 @@ namespace QLHSSV
         InAn inAn;
         string maSV;
 
+        // Hàm khởi tạo không tham số để Visual Studio mở được form trong màn hình thiết kế.
         public frmHoSoCuaToi() : this("") { }
 
+        // Hàm khởi tạo form: nhận mã sinh viên của tài khoản đang đăng nhập.
         public frmHoSoCuaToi(string maSV)
         {
             InitializeComponent();
@@ -21,6 +23,8 @@ namespace QLHSSV
             Load += frmHoSoCuaToi_Load;
         }
 
+        // Khi form vừa mở: lấy hồ sơ của sinh viên, sau đó chia ra thành từng nhóm thông tin
+        // (cá nhân, học tập, liên hệ, tuyển sinh) và cuối cùng là bảng giấy tờ đã nộp.
         void frmHoSoCuaToi_Load(object? sender, EventArgs e)
         {
             try
@@ -59,6 +63,7 @@ namespace QLHSSV
             }
         }
 
+        // Đổi dữ liệu ảnh thẻ (mảng byte) thành hình để hiện lên form, không có ảnh thì trả về null.
         Image? anhThe(DataRow sv)
         {
             if (sv["ANH"] is not byte[] duLieu) return null;
@@ -126,6 +131,8 @@ namespace QLHSSV
             pnlNoiDung.Controls.Add(nhom);
         }
 
+        // Tạo nhóm "Giấy tờ trong hồ sơ" gồm một lưới liệt kê các giấy tờ.
+        // Giấy tờ bắt buộc mà chưa nộp thì tô chữ màu đỏ để sinh viên biết còn thiếu.
         void themGiayTo(DataTable giayTo)
         {
             GroupBox nhom = new GroupBox

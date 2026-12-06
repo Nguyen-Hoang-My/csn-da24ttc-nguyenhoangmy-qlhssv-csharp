@@ -8,12 +8,15 @@ namespace QLHSSV
     {
         ThaotacCSDL db;
 
+        // Khi tạo đối tượng SinhVien thì tạo luôn đối tượng ThaotacCSDL để làm việc với cơ sở dữ liệu.
         public SinhVien()
         {
             db = new ThaotacCSDL();
         }
 
         
+        // Lọc danh sách sinh viên theo ngành, khóa học và từ khóa (mã SV, họ tên hoặc số CCCD).
+        // Điều kiện nào để trống thì bỏ qua điều kiện đó, nên để trống hết sẽ lấy toàn bộ sinh viên.
         public DataTable locSinhVien(string maNganh, string maKhoaHoc, string tuKhoa)
         {
             string sql =
@@ -33,6 +36,8 @@ namespace QLHSSV
         }
 
         
+        // Lấy đầy đủ thông tin của một sinh viên để đổ lên các ô trên form khi chọn sinh viên đó.
+        // Lấy thêm mã tỉnh từ bảng XAPHUONG để chọn lại đúng tỉnh, đúng xã. Không tìm thấy thì trả về null.
         public DataRow? getSinhVien(string maSV)
         {
             string sql = "SELECT s.*, x.MATINH FROM SINHVIEN s JOIN XAPHUONG x ON s.MAXA = x.MAXA " +
@@ -43,32 +48,38 @@ namespace QLHSSV
         }
 
         
+        // Lấy danh sách ngành để đổ vào ComboBox.
         public DataTable getDanhSachNganh()
         {
             return db.execute("SELECT MANGANH, TENNGANH FROM NGANH ORDER BY TENNGANH");
         }
 
+        // Lấy danh sách khóa học để đổ vào ComboBox, khóa mới nhất lên đầu.
         public DataTable getDanhSachKhoaHoc()
         {
             return db.execute("SELECT MAKHOAHOC, TENKHOAHOC FROM KHOAHOC ORDER BY NAMBATDAU DESC");
         }
 
+        // Lấy danh sách tỉnh, thành phố cho phần địa chỉ.
         public DataTable getDanhSachTinh()
         {
             return db.execute("SELECT MATINH, TENTINH FROM TINHTHANH ORDER BY TENTINH");
         }
 
+        // Lấy danh sách xã, phường thuộc tỉnh đang chọn. Đổi tỉnh thì danh sách xã cũng đổi theo.
         public DataTable getDanhSachXa(string maTinh)
         {
             string sql = "SELECT MAXA, TENXA FROM XAPHUONG WHERE MATINH = @tinh ORDER BY TENXA";
             return db.execute(sql, new SqlParameter("@tinh", maTinh));
         }
 
+        // Lấy danh sách các loại giấy tờ nhập học (có đánh dấu loại nào bắt buộc phải nộp).
         public DataTable getDanhSachGiayTo()
         {
             return db.execute("SELECT MAGIAYTO, TENGIAYTO, BATBUOC FROM GIAYTO ORDER BY MAGIAYTO");
         }
 
+        // Lấy các giấy tờ mà sinh viên này đã nộp.
         public DataTable getGiayToDaNop(string maSV)
         {
             string sql = "SELECT MAGIAYTO, NGAYNOP FROM NOP WHERE MASV = @ma";
@@ -76,6 +87,7 @@ namespace QLHSSV
         }
 
         
+        // Kiểm tra mã sinh viên đã tồn tại chưa, tránh thêm trùng mã.
         public bool tonTaiMaSV(string maSV)
         {
             string sql = "SELECT MASV FROM SINHVIEN WHERE MASV = @ma";
@@ -83,6 +95,8 @@ namespace QLHSSV
         }
 
         
+        // Kiểm tra số CCCD đã có sinh viên khác dùng chưa (mỗi người chỉ có một số CCCD).
+        // maSVBoQua là sinh viên đang sửa, để khi sửa không bị báo trùng với chính mình.
         public bool tonTaiCCCD(string soCCCD, string maSVBoQua)
         {
             string sql = "SELECT MASV FROM SINHVIEN WHERE SOCCCD = @cccd AND MASV <> @ma";
@@ -90,12 +104,14 @@ namespace QLHSSV
                                    new SqlParameter("@ma", maSVBoQua.Trim())).Rows.Count > 0;
         }
 
+        // Đếm số học phần sinh viên đã đăng ký. Đã đăng ký học thì không cho xóa sinh viên.
         public int demDangKyHoc(string maSV)
         {
             string sql = "SELECT MAHP FROM DANGKYHOC WHERE MASV = @ma";
             return db.execute(sql, new SqlParameter("@ma", maSV)).Rows.Count;
         }
 
+        // Kiểm tra sinh viên đã có tài khoản đăng nhập chưa, có rồi thì cũng không cho xóa.
         public bool coTaiKhoan(string maSV)
         {
             string sql = "SELECT TENDANGNHAP FROM TAIKHOAN WHERE MASV = @ma";
@@ -103,6 +119,8 @@ namespace QLHSSV
         }
 
         
+        // Thêm sinh viên mới. Dữ liệu truyền vào dạng Dictionary: tên cột - giá trị,
+        // code sẽ tự ghép tên các cột và tham số lại thành câu INSERT, nên không phải viết tay hơn 30 cột.
         public int themSinhVien(Dictionary<string, object?> duLieu)
         {
             string cot = string.Join(", ", duLieu.Keys);
@@ -111,6 +129,7 @@ namespace QLHSSV
             return db.executeNonQuery(sql, taoThamSo(duLieu));
         }
 
+        // Cập nhật sinh viên, cũng tự ghép câu UPDATE từ Dictionary. Cột MASV dùng làm điều kiện WHERE nên không bị sửa.
         public int suaSinhVien(Dictionary<string, object?> duLieu)
         {
             string gan = string.Join(", ", duLieu.Keys.Where(k => k != "MASV").Select(k => k + " = @" + k));
@@ -118,6 +137,8 @@ namespace QLHSSV
             return db.executeNonQuery(sql, taoThamSo(duLieu));
         }
 
+        // Xóa sinh viên. Việc đầu tiên là xóa các giấy tờ đã nộp trong bảng NOP, sau đó mới xóa sinh viên,
+        // vì bảng NOP đang tham chiếu tới sinh viên nên phải xóa nó trước.
         public int xoaSinhVien(string maSV)
         {
             
@@ -126,6 +147,9 @@ namespace QLHSSV
         }
 
        
+        // Cập nhật danh sách giấy tờ đã nộp theo các ô sinh viên được tích trên form.
+        // Giấy tờ mới được tích thì thêm vào bảng NOP với ngày nộp là hôm nay,
+        // giấy tờ bị bỏ tích thì xóa ra, còn giấy tờ nộp từ trước thì giữ nguyên ngày nộp cũ.
         public void capNhatGiayTo(string maSV, List<string> giayToDaNop)
         {
             HashSet<string> daCo = new HashSet<string>();
@@ -147,6 +171,7 @@ namespace QLHSSV
             }
         }
 
+        // Đổi Dictionary thành danh sách tham số, giá trị nào null thì lưu NULL.
         SqlParameter[] taoThamSo(Dictionary<string, object?> duLieu)
         {
             

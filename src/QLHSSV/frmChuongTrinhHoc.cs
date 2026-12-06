@@ -3,11 +3,15 @@ using Microsoft.Data.SqlClient;
 
 namespace QLHSSV
 {
+    // LỚP GIAO DIỆN cho chương trình học: chọn ngành rồi thêm, sửa, bỏ học phần trong chương trình học của ngành đó.
     public partial class frmChuongTrinhHoc : Form
     {
         ChuongTrinhHoc chuongTrinh;
+        // Cờ đánh dấu đang nạp dữ liệu vào ComboBox. Lúc nạp thì ComboBox cũng bắn sự kiện đổi lựa chọn,
+        // nên dùng cờ này để bỏ qua, tránh nạp lưới nhiều lần không cần thiết.
         bool dangNapDanhMuc = false;
 
+        // Hàm khởi tạo form: tạo đối tượng ChuongTrinhHoc và gắn sự kiện cho ComboBox ngành, lưới và các nút.
         public frmChuongTrinhHoc()
         {
             InitializeComponent();
@@ -22,6 +26,7 @@ namespace QLHSSV
             btnLamMoi.Click += btnLamMoi_Click;
         }
 
+        // Khi form vừa mở: cài đặt lưới, nạp danh sách ngành, học phần, các học kỳ dự kiến rồi hiện chương trình học của ngành đầu tiên.
         void frmChuongTrinhHoc_Load(object? sender, EventArgs e)
         {
             dgvChuongTrinh.ReadOnly = true;
@@ -43,6 +48,7 @@ namespace QLHSSV
             }
         }
 
+        // Đổ danh sách ngành và danh sách học phần vào hai ComboBox.
         void napDanhMuc()
         {
             dangNapDanhMuc = true;
@@ -58,11 +64,14 @@ namespace QLHSSV
             dangNapDanhMuc = false;
         }
 
+        // Lấy mã ngành đang chọn trong ComboBox ngành.
         string maNganhDangChon()
         {
             return cboNganh.SelectedValue as string ?? "";
         }
 
+        // Tạo danh sách học kỳ dự kiến theo thời gian đào tạo của ngành, mỗi năm có 2 học kỳ.
+        // Ví dụ ngành 4 năm thì có học kỳ 1 đến 8, ngành 3,5 năm thì làm tròn lên thành 7 học kỳ.
         void napHocKyDuKien()
         {
             int soHocKy = 8;
@@ -73,6 +82,8 @@ namespace QLHSSV
             if (cboHocKyDuKien.Items.Count > 0) cboHocKyDuKien.SelectedIndex = 0;
         }
 
+        // Nạp chương trình học của ngành đang chọn lên lưới, sau đó đếm tổng số học phần và số tín chỉ,
+        // tách riêng phần bắt buộc và tự chọn để hiện ở dòng tổng kết bên dưới.
         void napLuoi()
         {
             if (dangNapDanhMuc) return;
@@ -99,6 +110,7 @@ namespace QLHSSV
                               " học phần, " + (tongTC - tcBatBuoc) + " tín chỉ)";
         }
 
+        // Đưa các ô về mặc định để chuẩn bị thêm học phần mới: chỉ bật nút Thêm, tắt nút Sửa và Xóa.
         void lamMoi()
         {
             if (cboHocPhan.Items.Count > 0) cboHocPhan.SelectedIndex = 0;
@@ -112,6 +124,7 @@ namespace QLHSSV
             dgvChuongTrinh.ClearSelection();
         }
 
+        // Khi đổi ngành thì nạp lại số học kỳ dự kiến và chương trình học của ngành mới chọn.
         void cboNganh_SelectedIndexChanged(object? sender, EventArgs e)
         {
             if (dangNapDanhMuc) return;
@@ -127,6 +140,8 @@ namespace QLHSSV
             }
         }
 
+        // Khi bấm vào một dòng trên lưới thì đưa học phần, học kỳ dự kiến và loại bắt buộc/tự chọn lên các ô.
+        // Học phần bị khóa lại không cho đổi, chỉ sửa được học kỳ dự kiến và loại học phần.
         void dgvChuongTrinh_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -144,6 +159,7 @@ namespace QLHSSV
             btnXoa.Enabled = true;
         }
 
+        // Kiểm tra đã chọn ngành, học phần và học kỳ dự kiến hay chưa. Thiếu cái nào thì báo lỗi và trả về false.
         bool duLieuHopLe()
         {
             if (maNganhDangChon() == "")
@@ -164,11 +180,14 @@ namespace QLHSSV
             return true;
         }
 
+        // Lấy mã học phần đang chọn trong ComboBox học phần.
         string maHPDangChon()
         {
             return cboHocPhan.SelectedValue?.ToString() ?? "";
         }
 
+        // Thêm học phần vào chương trình học: kiểm tra dữ liệu, kế tiếp kiểm tra học phần đã có trong chương trình chưa,
+        // chưa có thì lưu vào cơ sở dữ liệu rồi nạp lại lưới.
         void btnThem_Click(object? sender, EventArgs e)
         {
             if (!duLieuHopLe()) return;
@@ -190,6 +209,7 @@ namespace QLHSSV
             }
         }
 
+        // Sửa học kỳ dự kiến và loại bắt buộc/tự chọn của học phần đang chọn.
         void btnSua_Click(object? sender, EventArgs e)
         {
             if (!duLieuHopLe()) return;
@@ -207,6 +227,8 @@ namespace QLHSSV
             }
         }
 
+        // Bỏ học phần ra khỏi chương trình học. Nếu đã có sinh viên của ngành đăng ký học phần này thì không cho bỏ,
+        // còn chưa có thì hỏi lại cho chắc rồi mới xóa.
         void btnXoa_Click(object? sender, EventArgs e)
         {
             try
@@ -233,6 +255,7 @@ namespace QLHSSV
             }
         }
 
+        // Nạp lại danh mục ngành và học phần (phòng khi bên form khác vừa thêm mới), vẫn giữ lại ngành đang chọn.
         void btnLamMoi_Click(object? sender, EventArgs e)
         {
             try

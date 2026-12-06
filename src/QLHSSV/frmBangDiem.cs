@@ -7,9 +7,12 @@ namespace QLHSSV
     public partial class frmBangDiem : Form
     {
         DangKyHoc dangKyHoc;
+        // Nếu có mã sinh viên ở đây thì form đang mở cho sinh viên xem điểm của chính mình (Kết quả học tập của tôi).
         string maSVChiXem = "";
         Font? chuDamTieuDe;
 
+        // Hàm khởi tạo form: gắn sự kiện cho nút Xem, ô nhập mã sinh viên (bấm Enter để xem luôn)
+        // và các sự kiện vẽ dòng tiêu đề học kỳ, tô màu học phần rớt trên lưới.
         public frmBangDiem()
         {
             InitializeComponent();
@@ -27,11 +30,14 @@ namespace QLHSSV
             RangBuoc.chiNhapSo(txtMaSV, 9, "Mã sinh viên chỉ gồm chữ số (9 số).");
         }
 
+        // Hàm khởi tạo dành cho sinh viên: truyền vào mã sinh viên của tài khoản đang đăng nhập.
         public frmBangDiem(string maSVChiXem) : this()
         {
             this.maSVChiXem = maSVChiXem;
         }
 
+        // Khi form vừa mở: cài đặt hai lưới chỉ để xem. Nếu là sinh viên tự xem thì ẩn ô nhập mã đi
+        // và nạp luôn bảng điểm của sinh viên đó, để sinh viên không xem được điểm của người khác.
         void frmBangDiem_Load(object? sender, EventArgs e)
         {
             foreach (DataGridView luoi in new[] { dgvDiem, dgvTongKet })
@@ -51,6 +57,9 @@ namespace QLHSSV
             }
         }
 
+        // Nạp bảng điểm toàn khóa của sinh viên. Việc đầu tiên là kiểm tra mã sinh viên có tồn tại không,
+        // kế tiếp nạp bảng điểm (chia theo học kỳ) lên lưới trên, bảng tổng kết từng học kỳ lên lưới dưới,
+        // cuối cùng lấy dòng tổng kết của học kỳ gần nhất để hiện số tín chỉ tích lũy, điểm trung bình và xếp loại.
         void napBangDiem(string maSV)
         {
             if (maSV == "")
@@ -155,11 +164,13 @@ namespace QLHSSV
             return kq;
         }
 
+        // Đổi số sang chuỗi theo định dạng cho trước, ô chưa có điểm thì để trống.
         string so(object giaTri, string dang)
         {
             return giaTri is decimal d ? d.ToString(dang) : "";
         }
 
+        // Kiểm tra dòng đang xét có phải là dòng tiêu đề học kỳ hay không.
         bool laDongTieuDe(int chiSo)
         {
             if (chiSo < 0 || chiSo >= dgvDiem.Rows.Count) return false;
@@ -186,6 +197,7 @@ namespace QLHSSV
             e.Handled = true;
         }
 
+        // Tô màu chữ theo kết quả: học phần không đạt thì chữ màu đỏ, chưa có điểm thì chữ màu xám.
         void toMauDongRot()
         {
             foreach (DataGridViewRow dong in dgvDiem.Rows)

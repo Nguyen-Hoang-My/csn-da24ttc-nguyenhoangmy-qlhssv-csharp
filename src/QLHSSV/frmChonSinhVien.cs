@@ -10,14 +10,19 @@ namespace QLHSSV
     //   InDanhSach : lọc theo ngành, khóa, từ khóa -> in danh sách hoặc xuất Excel
     public partial class frmChonSinhVien : Form
     {
+        // Ba loại cửa sổ mà form này có thể mở, loai cho biết form đang dùng cho mục menu nào.
         public const int InHoSo = 0, InBangDiem = 1, InDanhSach = 2;
 
         SinhVien sinhVien;
         int loai;
+        // Cờ đánh dấu đang nạp ComboBox, để bỏ qua sự kiện đổi lựa chọn bắn ra trong lúc nạp.
         bool dangNap = false;
 
+        // Hàm khởi tạo không tham số để Visual Studio mở được form trong màn hình thiết kế, mặc định là in hồ sơ.
         public frmChonSinhVien() : this(InHoSo) { }
 
+        // Hàm khởi tạo form: nhận loại in, gắn sự kiện cho ô tìm kiếm, hai ComboBox lọc, lưới và các nút.
+        // Với in hồ sơ, in bảng điểm thì bấm đúp vào một dòng là mở bản in luôn.
         public frmChonSinhVien(int loai)
         {
             InitializeComponent();
@@ -38,6 +43,8 @@ namespace QLHSSV
             btnXuatExcel.Click += btnXuatExcel_Click;
         }
 
+        // Khi form vừa mở: đổi tiêu đề, dòng hướng dẫn và chữ trên nút theo loại in,
+        // cài đặt lưới, nạp danh sách ngành, khóa học vào ComboBox rồi nạp danh sách sinh viên.
         void frmChonSinhVien_Load(object? sender, EventArgs e)
         {
             switch (loai)
@@ -82,6 +89,7 @@ namespace QLHSSV
             }
         }
 
+        // Gắn bảng dữ liệu vào ComboBox: cột nào để hiện, cột nào làm giá trị.
         void ganCombo(ComboBox c, DataTable bang, string cotHien, string cotGiaTri)
         {
             c.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -90,6 +98,7 @@ namespace QLHSSV
             c.DataSource = bang;
         }
 
+        // Thêm dòng "(Tất cả)" lên đầu danh sách, chọn dòng này nghĩa là không lọc theo mục đó.
         DataTable themDongTatCa(DataTable bang, string cotMa, string cotTen)
         {
             DataRow dong = bang.NewRow();
@@ -99,9 +108,11 @@ namespace QLHSSV
             return bang;
         }
 
+        // Mã ngành và mã khóa học đang chọn để lọc.
         string maNganh => cboNganh.SelectedValue as string ?? "";
         string maKhoaHoc => cboKhoaHoc.SelectedValue as string ?? "";
 
+        // Lọc sinh viên theo ngành, khóa học và từ khóa rồi nạp lên lưới, đồng thời hiện tổng số sinh viên.
         void napLuoi()
         {
             if (dangNap) return;
@@ -138,6 +149,7 @@ namespace QLHSSV
             btnXuatExcel.Enabled = coDong;
         }
 
+        // Ghép các điều kiện lọc đang chọn thành một câu, để in lên đầu bản in hoặc file Excel.
         string boLoc()
         {
             string s = "Ngành: " + cboNganh.Text + "   -   Khóa: " + cboKhoaHoc.Text;
@@ -145,6 +157,8 @@ namespace QLHSSV
             return s;
         }
 
+        // Khi bấm nút In: in danh sách thì in luôn theo bộ lọc, còn in hồ sơ hoặc bảng điểm
+        // thì lấy sinh viên đang chọn rồi mở bản in tương ứng.
         void btnIn_Click(object? sender, EventArgs e)
         {
             if (loai == InDanhSach)
@@ -162,6 +176,7 @@ namespace QLHSSV
             else frmXemIn.inBangDiem(maSV);
         }
 
+        // Xuất danh sách sinh viên đang hiện trên lưới ra file Excel.
         void btnXuatExcel_Click(object? sender, EventArgs e)
         {
             XuatExcel.xuat("DanhSachSinhVien", ("Danh sách SV", "DANH SÁCH SINH VIÊN (" + boLoc() + ")", dgvSinhVien));

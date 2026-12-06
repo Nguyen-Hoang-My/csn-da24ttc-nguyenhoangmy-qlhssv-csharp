@@ -8,6 +8,8 @@ namespace QLHSSV
     // Chỉ lấy các cột đang hiện, dùng tiêu đề cột trên lưới làm tiêu đề trong Excel.
     static class XuatExcel
     {
+        // Hàm được các form gọi khi bấm nút Xuất Excel. Một lần xuất có thể có nhiều bảng, mỗi bảng là một sheet.
+        // Việc đầu tiên là mở hộp chọn nơi lưu, tên file gợi ý có kèm ngày giờ. Lưu xong thì hỏi có mở file luôn không.
         public static void xuat(string tenFileGoiY, params (string tenSheet, string tieuDe, DataGridView luoi)[] cacBang)
         {
             using SaveFileDialog hop = new SaveFileDialog();
@@ -27,6 +29,7 @@ namespace QLHSSV
                                     MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
                     Process.Start(new ProcessStartInfo(hop.FileName) { UseShellExecute = true });
             }
+            // Lỗi này thường do file cùng tên đang mở trong Excel nên không ghi đè được.
             catch (IOException)
             {
                 MessageBox.Show("Không ghi được file. Nếu file đang mở trong Excel thì đóng lại rồi xuất lại.", "Lỗi");
@@ -37,6 +40,9 @@ namespace QLHSSV
             }
         }
 
+        // Ghi dữ liệu của một lưới vào một sheet: dòng 1 là tiêu đề, dòng 2 là ngày xuất và người xuất,
+        // từ dòng 4 trở đi là bảng dữ liệu. Ngày tháng và số được giữ đúng kiểu để Excel còn tính toán được.
+        // Cuối cùng kẻ khung, tô đậm dòng tiêu đề cột và tự giãn độ rộng cột cho vừa nội dung.
         static void ghiSheet(IXLWorksheet ws, string tieuDe, DataGridView luoi)
         {
             List<DataGridViewColumn> cot = luoi.Columns.Cast<DataGridViewColumn>()
