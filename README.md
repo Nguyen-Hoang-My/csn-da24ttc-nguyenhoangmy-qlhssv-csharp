@@ -22,7 +22,7 @@
 - Quản lý học phần và chương trình học của từng ngành
 - Đăng ký học theo học kỳ: chỉ được đăng ký học phần thuộc chương trình học, không đăng ký trùng
 - Quản lý điểm: tính điểm trung bình học kỳ, điểm trung bình tích lũy (hệ 10 và hệ 4), xếp loại học lực
-- In hồ sơ sinh viên và bảng điểm toàn khóa
+- In hồ sơ sinh viên, bảng điểm toàn khóa, danh sách sinh viên theo lớp và báo cáo thống kê
 - Đăng nhập, phân quyền: quản trị viên, cán bộ giáo vụ, sinh viên
 - Thống kê sinh viên theo khoa, ngành, khóa và theo xếp loại học lực; xuất Excel
 
@@ -99,7 +99,17 @@ Các script đều chạy lại được. Muốn làm lại từ đầu thì ch�
 | 1 | 12/10 – 18/10/2026 | Khảo sát, phân tích yêu cầu, thiết kế CSDL, tạo repository | Hoàn thành |
 | 2 | 02/11 – 08/11/2026 | Hoàn thiện CSDL, đăng nhập – phân quyền, các form danh mục | Hoàn thành |
 | 3 | 23/11 – 29/11/2026 | Sinh viên, học phần – chương trình học, đăng ký học, điểm | Hoàn thành |
-| 4 | 14/12 – 20/12/2026 | In ấn, thống kê, xuất Excel, kiểm thử, hoàn thiện báo cáo | Đang thực hiện (in ấn, thống kê, xuất Excel đã xong) |
+| 4 | 14/12 – 20/12/2026 | In ấn, thống kê, xuất Excel, kiểm thử, hoàn thiện báo cáo | Hoàn thành |
 | | 28/12/2026 | Nộp quyển báo cáo và link GitHub | |
 
 Báo cáo tiến độ từng tuần nằm trong thư mục [`progress-report`](progress-report).
+
+## Tài liệu
+
+| Tài liệu | File |
+|---|---|
+| Đề cương chi tiết | [`thesis/doc/dcct-csn-da24ttc-110124242-nguyenhoangmy-xdudqlhssv.docx`](thesis/doc/dcct-csn-da24ttc-110124242-nguyenhoangmy-xdudqlhssv.docx) |
+| Quyển báo cáo (Word) | [`thesis/doc/2026_CSN_BC_110124242_Nguyen_Hoang_My.docx`](thesis/doc/2026_CSN_BC_110124242_Nguyen_Hoang_My.docx) |
+| Quyển báo cáo (PDF) | [`thesis/pdf/2026_CSN_BC_110124242_Nguyen_Hoang_My.pdf`](thesis/pdf/2026_CSN_BC_110124242_Nguyen_Hoang_My.pdf) |
+| Slide thuyết trình | [`thesis/abs/2026_CSN_SLIDE_110124242_Nguyen_Hoang_My.pptx`](thesis/abs/2026_CSN_SLIDE_110124242_Nguyen_Hoang_My.pptx) |
+| Kịch bản thuyết trình | [`thesis/abs/2026_CSN_KICHBAN_110124242_Nguyen_Hoang_My.docx`](thesis/abs/2026_CSN_KICHBAN_110124242_Nguyen_Hoang_My.docx) |
