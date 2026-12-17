@@ -9,16 +9,15 @@
 - Rà soát lại toàn bộ các form, chỉnh giao diện và thông báo lỗi cho thống nhất.
 - Kiểm thử theo bảng kiểm thử của chương 4 (39 ca, gồm đăng nhập – phân quyền, danh mục, hồ sơ sinh viên, đăng ký học, nhập điểm, in ấn – thống kê); tất cả đạt kết quả mong đợi.
 - Hoàn thiện quyển báo cáo: chụp màn hình các form cho chương 4, đối chiếu lại nội dung với mã nguồn, sửa từ điển dữ liệu bảng BOMON, xuất lại sơ đồ CDM và PDM từ PowerDesigner cho rõ nét.
-- Làm slide và kịch bản thuyết trình.
-- Đưa quyển báo cáo (.docx, .pdf), slide và kịch bản thuyết trình lên thư mục `thesis`.
+- Làm slide, kịch bản thuyết trình và poster (khổ A3 dọc, in phóng được lên A1).
+- Đưa quyển báo cáo (.docx, .pdf), slide, kịch bản thuyết trình và poster lên thư mục `thesis`.
 
 ## Kết quả
 
-- Ứng dụng chạy đủ các chức năng theo đề cương; quyển báo cáo, slide và kịch bản thuyết trình đã hoàn chỉnh.
+- Ứng dụng chạy đủ các chức năng theo đề cương; quyển báo cáo, slide, kịch bản thuyết trình và poster đã hoàn chỉnh.
 
 ## Kế hoạch tuần tới
 
-- Thiết kế poster.
 - In 2 quyển báo cáo, xin chữ ký GVHD, nộp quyển và link GitHub ngày 28/12/2026.
 - Tập thuyết trình và chạy thử demo để chuẩn bị báo cáo trước hội đồng.
 

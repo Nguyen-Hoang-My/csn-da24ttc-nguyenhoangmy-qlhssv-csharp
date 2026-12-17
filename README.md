@@ -113,3 +113,4 @@ Báo cáo tiến độ từng tuần nằm trong thư mục [`progress-report`](
 | Quyển báo cáo (PDF) | [`thesis/pdf/2026_CSN_BC_110124242_Nguyen_Hoang_My.pdf`](thesis/pdf/2026_CSN_BC_110124242_Nguyen_Hoang_My.pdf) |
 | Slide thuyết trình | [`thesis/abs/2026_CSN_SLIDE_110124242_Nguyen_Hoang_My.pptx`](thesis/abs/2026_CSN_SLIDE_110124242_Nguyen_Hoang_My.pptx) |
 | Kịch bản thuyết trình | [`thesis/abs/2026_CSN_KICHBAN_110124242_Nguyen_Hoang_My.docx`](thesis/abs/2026_CSN_KICHBAN_110124242_Nguyen_Hoang_My.docx) |
+| Poster | [`thesis/abs/2026_CSN_POSTER_110124242_Nguyen_Hoang_My.pdf`](thesis/abs/2026_CSN_POSTER_110124242_Nguyen_Hoang_My.pdf) |
