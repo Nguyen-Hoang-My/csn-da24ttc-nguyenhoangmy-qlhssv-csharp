@@ -8,7 +8,7 @@
 | MSSV | 110124242 |
 | Lớp | DA24TTC |
 | GVHD | TS. Nguyễn Trần Diễm Hạnh |
-| Email | hoangmy2006of@gmail.com |
+| Email | 110124242@st.tvu.edu.vn |
 | Điện thoại | 0392698374 |
 
 ## Giới thiệu
