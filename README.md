@@ -109,6 +109,7 @@ Báo cáo tiến độ từng tuần nằm trong thư mục [`progress-report`](
 | Tài liệu | File |
 |---|---|
 | Đề cương chi tiết | [`thesis/doc/dcct-csn-da24ttc-110124242-nguyenhoangmy-xdudqlhssv.docx`](thesis/doc/dcct-csn-da24ttc-110124242-nguyenhoangmy-xdudqlhssv.docx) |
+| Báo cáo tiến độ | [`thesis/doc/2026_CSN_BCTD_110124242_Nguyen_Hoang_My.doc`](thesis/doc/2026_CSN_BCTD_110124242_Nguyen_Hoang_My.doc) |
 | Quyển báo cáo (Word) | [`thesis/doc/2026_CSN_BC_110124242_Nguyen_Hoang_My.docx`](thesis/doc/2026_CSN_BC_110124242_Nguyen_Hoang_My.docx) |
 | Quyển báo cáo (PDF) | [`thesis/pdf/2026_CSN_BC_110124242_Nguyen_Hoang_My.pdf`](thesis/pdf/2026_CSN_BC_110124242_Nguyen_Hoang_My.pdf) |
 | Slide thuyết trình | [`thesis/abs/2026_CSN_SLIDE_110124242_Nguyen_Hoang_My.pptx`](thesis/abs/2026_CSN_SLIDE_110124242_Nguyen_Hoang_My.pptx) |
